@@ -1,0 +1,44 @@
+# Classroom v2 acceptance evidence
+
+This document distinguishes expected rejection tests from application failures. The production homepage is still the stable version; `classroom-qa.html` is an isolated acceptance page used to finish browser QA before replacing the homepage.
+
+## Passing automated checks
+
+- Existing regression suite: PASS.
+- Classroom SQL/model tests with both additive migrations: PASS, 198 assertions, including 14 and 13 factories, mixed three/four-person groups, ownership, duplicate/older/stale requests, incomplete renewal, stops/exits, TA corrections, old-room compatibility and rollback without data loss.
+- Classroom JSDOM tests: PASS, 84 bilingual role/phase screens, plus actual click-flow regression for selecting table 2 then changing attendance to 3 (table stays 2), automatic save failure/retry/latest intent, blank versus zero, corrections, recovery link, decision-cache reset and CSV.
+- All 13 RPC argument contracts: PASS.
+- Live phone-ownership regression: PASS. Original token resumes; a different token and legacy public rejoin are rejected; only an authenticated teacher can restore a phone; all scores remain intact.
+
+## Completed real-clock full API runs
+
+These are 14 simulated API clients, not 14 human groups. No timer was skipped or moved forward in SQL.
+
+- Fast full run: YE66, 339.4 seconds, all three rounds, final assertion PASS.
+- Official full run: 6TQ9, practice 30s, each trial 30s, each scored round 60s, 770.8 seconds, final assertion PASS.
+- Each run includes extra negative-input tests, rapid-choice checks and TA corrections, so its duration is not a prediction of human class duration.
+- The fast full run YE66 uses the hardened claim-based join and passed all stages; its structured report marks each deliberately invalid request as an expected rejection with PASS status.
+
+### Meaning of the rejection messages in the older full-run logs
+
+| Intentionally submitted request | Expected result | Actual result | Status |
+|---|---|---|---|
+| Three-person factory reports a four-worker trial | `bad_L` rejection; no row written | Rejected and matched by `assert.rejects(..., /bad_L/)` | PASS |
+| Teacher advances before factories submit decisions | `teams_pending` rejection; stage unchanged | Rejected and matched by `assert.rejects(..., /teams_pending/)` | PASS |
+| A prior-stage hiring request arrives after production begins | `stale_phase` rejection; decision unchanged | Rejected and matched by `assert.rejects(..., /stale_phase/)` | PASS |
+
+The earlier harness logged every rejected RPC as “RPC failed”, including these expected negative tests. That wording was misleading. The harness now emits structured `{test: expected rejection, expected: ..., actual: rejected as required, status: PASS}` entries. An unexpectedly successful invalid request, an unexpected error, a calculation mismatch or an incomplete final run raises an assertion and fails the process. The two completed runs reached the final PASS assertion.
+
+The first attempts did encounter network timeouts with a 10-second client timeout. The timeout was changed to 30 seconds, and both full runs above completed successfully afterward. Those earlier aborted attempts are not represented as passes.
+
+## Browser findings and fixes
+
+- Candidate homepage, teacher session creation and timing controls inspected in a real browser.
+- Phone check-in at 390×844 exposed a table-selection reset after changing attendance. Fixed with persistent selected-table state and a regression test.
+- Old public rejoin exposed existing factory tokens. Replaced for new classroom rooms with a device-held private claim; ordinary check-in remains table + attendance + Join. Teacher-only private recovery preserves records.
+- Final projector ranking split into two readable seven-row tables for fourteen factories. Clock and host control heights stabilized. Actual renewal/exit totals retained.
+- These final UI changes still require visual inspection on the isolated acceptance page before the production homepage is updated.
+
+## Deployment boundary
+
+The stable `index.html` has not been changed by acceptance-page commits. Any next acceptance-page update must modify only `classroom-qa.html` and retain the stable homepage blob. It is required to complete the browser checks listed above. The final homepage deployment remains conditional on those checks passing.
