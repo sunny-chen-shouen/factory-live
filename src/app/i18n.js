@@ -518,5 +518,8 @@ window.FL.dict = (function () {
   a("extended_first_rent_paid", "這輪分攤的已付租金：{0}；未交決策或未驗收的數字仍未知。", "This round’s prepaid rent allocation: {0}. Missing decisions or verified results stay unknown.");
   a('err_timing_locked', '試產開始後不能再改班次時間，避免產量資料失去可比性。', 'Shift durations are locked after trials start to keep output data comparable.');
   a('err_bad_duration', '請輸入1到120的整數秒數。', 'Enter a whole number of seconds from 1 to 120.');
+  a('round_n','第{0}輪','Round {0}');
+  a('round_count','已結帳{0}/{1}家；虧損但生產{2}家','Settled {0}/{1}; producing at a loss: {2}');
+  a('renew_exit_count','續租{0}、退出{1}、未交{2}','Renew {0}, exit {1}, missing {2}');
   return D;
 })();

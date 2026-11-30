@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {JSDOM} from 'jsdom';
+const dom=new JSDOM('<div id="app"></div>',{url:'https://qa.invalid/#/host/TEST',runScripts:'outside-only'}),w=dom.window;
+w.scrollTo=()=>{};w.setInterval=()=>0;
+let queued=[];
+w.setTimeout=(fn,ms)=>{queued.push({fn,ms});return queued.length;};w.clearTimeout=()=>{};
+for(const f of ['calc','api','i18n','core','views_team','views_screen','views_host'])w.eval(fs.readFileSync('app/'+f+'.js','utf8'));
+const FL=w.FL;FL.host={code:'TEST',key:'qa-only'};
+w.localStorage.setItem('fl_bots_TEST',JSON.stringify([{team_id:'a',token:'t'}]));FL.bots.reload();
+FL.store.snap={session:{code:'TEST',phase:'decide0',params:{p:2,w:6,F:12,secs:60,trial_secs:30,extended_rounds:true},shift:{},rev:1},teams:[{id:'a',name:'Apple',table_no:1,present:4}],decisions:[],runs:[],locked:[]};
+FL.store.refresh=async()=>{};let calls=[];FL.api.submit=async(...args)=>calls.push(args);
+async function drain(){let tasks=queued;queued=[];for(const x of tasks)if(x.ms>=700&&x.ms<=4500)x.fn();await new Promise(setImmediate);}
+FL.bots.tick();await drain();assert.equal(calls.length,1);
+FL.bots.tick();await drain();assert.equal(calls.length,1,'do not resubmit in same pass');
+FL.api.hostReset=async()=>{};
+await FL.acts.hreset({dataset:{armed:'1',scope:'runs'}});
+FL.bots.tick();await drain();assert.equal(calls.length,2,'same factories decide again after reset');
+FL.bots.reload();FL.bots.tick();FL.host={code:'ELSE',key:'other'};await drain();assert.equal(calls.length,2,'late bot callbacks cannot write after switching rooms');
+FL.host={code:'TEST',key:'qa-only'};FL.bots.reload();FL.bots.tick();FL.store.snap.session.phase='market';await drain();assert.equal(calls.length,2,'late decisions cannot write in a later phase');
+dom.window.close();console.log('PASS: rehearsal bots resume after reset; stale queued decisions do not cross rooms or phases');

@@ -8,7 +8,11 @@
 
   function head(snap) {
     var PH = C.phasesFor(snap.session.params), cur = PH.indexOf(snap.session.phase);
-    var steps = PH.map(function (p, i) { return '<span class="ph ' + (i === cur ? 'on' : i < cur ? 'done' : '') + '">' + t('ph_' + p) + '</span>'; }).join('');
+    var extended=snap.session.params.extended_rounds, per=C.phasePeriod(snap.session.phase);
+    var groups=extended?['lobby','practice','trial','market','decide0','decide1','decide2','debrief']:PH;
+    var current=extended && per!=null ? 'decide'+per : snap.session.phase;
+    var gi=groups.indexOf(current);
+    var steps = groups.map(function (p, i) { return '<span class="ph ' + (i === gi ? 'on' : i < gi ? 'done' : '') + '">' + (extended && /^decide/.test(p) ? t('round_n',C.phasePeriod(p)+1) : t('ph_' + p)) + '</span>'; }).join('');
     return '<div class="screenhead"><div class="brand big"><i></i>' + t('app_title') + '</div><div class="grow"></div>' +
       '<span class="pill solid" style="font-size:24px">' + t('room_code') + ' ' + esc(snap.session.code) + '</span>' +
       (FL.soundOn ? '' : '<button class="btn sm" data-act="sound">' + t('sound_on') + '</button>') +

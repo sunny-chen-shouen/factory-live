@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="2026-11-27-rounds1">
+<meta name="application-version" content="2026-11-30-rehearsal1">
 <title>Factory LIVE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -489,6 +489,8 @@ html[lang="en"] .t th{white-space:normal;overflow-wrap:normal;word-break:normal;
 .roster-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px}
 .roster-row .rt{font-weight:700;font-size:14px}.roster-row .rs{font-size:12px;color:var(--muted);white-space:nowrap}
 .roster-row.joined .rs{color:var(--accent);font-weight:800}.roster-row input{width:100%;min-width:0}
+
+.class-round-stats{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--soft)}
 
 </style>
 </head>
@@ -1626,6 +1628,9 @@ window.FL.dict = (function () {
   a("extended_first_rent_paid", "這輪分攤的已付租金：{0}；未交決策或未驗收的數字仍未知。", "This round’s prepaid rent allocation: {0}. Missing decisions or verified results stay unknown.");
   a('err_timing_locked', '試產開始後不能再改班次時間，避免產量資料失去可比性。', 'Shift durations are locked after trials start to keep output data comparable.');
   a('err_bad_duration', '請輸入1到120的整數秒數。', 'Enter a whole number of seconds from 1 to 120.');
+  a('round_n','第{0}輪','Round {0}');
+  a('round_count','已結帳{0}/{1}家；虧損但生產{2}家','Settled {0}/{1}; producing at a loss: {2}');
+  a('renew_exit_count','續租{0}、退出{1}、未交{2}','Renew {0}, exit {1}, missing {2}');
   return D;
 })();
 
@@ -2318,7 +2323,11 @@ window.FL.dict = (function () {
 
   function head(snap) {
     var PH = C.phasesFor(snap.session.params), cur = PH.indexOf(snap.session.phase);
-    var steps = PH.map(function (p, i) { return '<span class="ph ' + (i === cur ? 'on' : i < cur ? 'done' : '') + '">' + t('ph_' + p) + '</span>'; }).join('');
+    var extended=snap.session.params.extended_rounds, per=C.phasePeriod(snap.session.phase);
+    var groups=extended?['lobby','practice','trial','market','decide0','decide1','decide2','debrief']:PH;
+    var current=extended && per!=null ? 'decide'+per : snap.session.phase;
+    var gi=groups.indexOf(current);
+    var steps = groups.map(function (p, i) { return '<span class="ph ' + (i === gi ? 'on' : i < gi ? 'done' : '') + '">' + (extended && /^decide/.test(p) ? t('round_n',C.phasePeriod(p)+1) : t('ph_' + p)) + '</span>'; }).join('');
     return '<div class="screenhead"><div class="brand big"><i></i>' + t('app_title') + '</div><div class="grow"></div>' +
       '<span class="pill solid" style="font-size:24px">' + t('room_code') + ' ' + esc(snap.session.code) + '</span>' +
       (FL.soundOn ? '' : '<button class="btn sm" data-act="sound">' + t('sound_on') + '</button>') +
@@ -2665,7 +2674,18 @@ window.FL.dict = (function () {
   };
   function classStats(snap) {
     var act = FL.active(snap), people = act.reduce(function (s, x) { return s + x.present; }, 0), p = pending(snap);
-    return '<div class="small">' + t('stats_teams', act.length, people) + '</div>' + (p.length ? '<div class="small" style="margin-top:6px"><b>' + t('waiting_for') + '</b> ' + p.map(function (x) { return esc(x.name); }).join(t('list_sep')) + '</div>' : '');
+    var stats = '';
+    if (/^(ledger|decide|run|debrief)/.test(snap.session.phase)) {
+      var periods = snap.session.params.extended_rounds ? [0,1,2] : [1,2];
+      stats = '<div class="class-round-stats">' + periods.map(function (per) {
+        var records = act.map(function(tm){ return C.ledger(tm,snap).periods[per]; });
+        var decided = records.filter(function(x){return x.decided;}).length;
+        var complete = records.filter(function(x){return x.complete;}).length;
+        var loss = records.filter(function(x){return x.complete && x.L>0 && x.profit<0;}).length;
+        return '<div class="small"><b>' + t('round_n', C.roundNumber(per,snap.session.params)) + '</b>: ' + t('round_count', complete, act.length, loss) + (per===2 ? ' · ' + t('renew_exit_count', records.filter(function(x){return x.decided&&x.renew;}).length,records.filter(function(x){return x.decided&&!x.renew;}).length,act.length-decided) : '') + '</div>';
+      }).join('') + '<div class="small">p=' + snap.session.params.p + ' · w=' + snap.session.params.w + ' · F=' + snap.session.params.F + '</div></div>';
+    }
+    return '<div class="small">' + t('stats_teams', act.length, people) + '</div>' + (p.length ? '<div class="small" style="margin-top:6px"><b>' + t('waiting_for') + '</b> ' + p.map(function (x) { return esc(x.name); }).join(t('list_sep')) + '</div>' : '') + stats;
   }
   FL.acts.htab = function (el) { H.tab = el.dataset.tab; FL.render(true); };
   FL.acts.copy = function (el) { try { navigator.clipboard.writeText(el.dataset.text).then(function () { FL.toast(t('copied')); }, function () { FL.toast(el.dataset.text); }); } catch (e) { FL.toast(el.dataset.text); } };
@@ -2907,7 +2927,7 @@ window.FL.dict = (function () {
       '<div class="card stack"><h3>' + t('reset_h') + '</h3><div class="small muted">' + t('reset_p') + '</div><div class="row wrap">' +
       '<button class="btn" data-act="hreset" data-scope="trial">' + t('reset_trial') + '</button><button class="btn" data-act="hreset" data-scope="runs">' + t('reset_runs') + '</button><button class="btn" data-act="hreset" data-scope="all">' + t('reset_all') + '</button></div></div>';
   }
-  FL.acts.hreset = function (el) { if (!twice(el, t('sure'))) return; FL.run(FL.api.hostReset(hc(), hk(), el.dataset.scope), t('toast_saved')); };
+  FL.acts.hreset = function (el) { if (!twice(el, t('sure'))) return; var code=hc(); return FL.run(FL.api.hostReset(code, hk(), el.dataset.scope), t('toast_saved')).then(function(res){ if(res.ok && FL.host && FL.host.code===code) loadBots(); return res; }); };
   FL.acts.hexport = function () {
     var snap = FL.snap(), par = snap.session.params, head = ['table', 'team', 'K', 'trial1', 'trial2', 'trial3', 'trial4', 'p', 'w', 'F', 'L1', 'q1', 'profit1', 'renew2', 'L2', 'q2', 'profit2', 'total', 'predict2', 'extended_rounds', 'trial_seconds', 'production_seconds', 'L_round1', 'q_round1', 'profit_round1', 'prepaid_lease_rent'];
     if (par.extended_rounds) { head.splice(10,7,'L_round2','q_round2','profit_round2','renew_round3','L_round3','q_round3','profit_round3'); head[18]='predict_round3'; }
@@ -2925,8 +2945,8 @@ window.FL.dict = (function () {
 
   /* ================================================ rehearsal bots */
   var NAMES = window.FLCalc.NAME_POOL;
-  var bots = [], doneKeys = {};
-  function loadBots() { try { bots = JSON.parse(FL.ls.get('fl_bots_' + (FL.host ? FL.host.code : '')) || '[]'); } catch (e) { bots = []; } }
+  var bots = [], doneKeys = {}, botEpoch = 0;
+  function loadBots() { botEpoch++; doneKeys = {}; try { bots = JSON.parse(FL.ls.get('fl_bots_' + (FL.host ? FL.host.code : '')) || '[]'); } catch (e) { bots = []; } }
   function saveBots() { FL.ls.set('fl_bots_' + FL.host.code, JSON.stringify(bots)); }
   FL.bots = { list: function () { return bots; } };
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -2961,7 +2981,12 @@ window.FL.dict = (function () {
   function botOf(id) { return bots.filter(function (b) { return b.team_id === id; })[0]; }
   function later(key, fn) {
     if (doneKeys[key]) return; doneKeys[key] = 1;
-    setTimeout(function () { fn().catch(function () { delete doneKeys[key]; }); }, 700 + Math.random() * 3800);
+    var epoch=botEpoch, code=FL.host.code, phase=FL.snap().session.phase;
+    setTimeout(function () {
+      var current=FL.snap();
+      if(epoch!==botEpoch || !FL.host || FL.host.code!==code || FL.route().role!=='host' || !current || current.session.code!==code || current.session.phase!==phase) { if(epoch===botEpoch) delete doneKeys[key]; return; }
+      fn().catch(function () { if(epoch===botEpoch) delete doneKeys[key]; });
+    }, 700 + Math.random() * 3800);
   }
   function botPoints(snap, tm) {
     var pts = C.productionPoints(snap.runs, tm.id, snap.session.params), out = {};

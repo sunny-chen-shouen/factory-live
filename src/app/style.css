@@ -479,3 +479,5 @@ html[lang="en"] .t th{white-space:normal;overflow-wrap:normal;word-break:normal;
 .roster-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px}
 .roster-row .rt{font-weight:700;font-size:14px}.roster-row .rs{font-size:12px;color:var(--muted);white-space:nowrap}
 .roster-row.joined .rs{color:var(--accent);font-weight:800}.roster-row input{width:100%;min-width:0}
+
+.class-round-stats{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--soft)}
