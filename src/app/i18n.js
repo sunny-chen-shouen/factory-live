@@ -54,9 +54,9 @@ window.FL.dict = (function () {
   a('doc_title', '工廠 LIVE · Factory LIVE', 'Factory LIVE');
   a('table_no', '桌號', 'Table');
   a('table_n', '桌 {0}', 'Table {0}');
-  a('present_q', '今天你們這桌實到幾人？', 'How many of you are at this table?');
-  a('present_hint', '含你自己，最多 4 人。這是你們最多能雇用的工人數。', 'Including you, up to 4. This is the most workers you can hire.');
-  a('k_people', '{0} 人', '{0} here');
+  a('present_q', '這桌有幾人可上工？（最多 4 人）', 'How many workers are available? (up to 4)');
+  a('present_hint', '填今天可上工的人數，最多 4 人；每輪實際雇用幾人會另外選。', 'Enter the number available to work, up to 4. Choose how many to hire separately in each round.');
+  a('k_people', '{0} 人可上工', '{0} available');
   a('join_btn', '加入', 'Join');
 
   // rules
@@ -191,7 +191,7 @@ window.FL.dict = (function () {
   a('screen_title', '投影大螢幕', 'Projector screen');
   a('sound_on', '啟用聲音', 'Enable sound');
   a('scan_join', '掃碼加入', 'Scan to join');
-  a('joined_h', '已報到 {0} 家工廠 · {1} 人', '{0} factories · {1} people');
+  a('joined_h', '已報到 {0} 家工廠 · {1} 人可上工', '{0} factories · {1} available workers');
   a('tested_n', '已試 {0} 次', '{0} trials');
   a('k_short', '人數不足', 'Too few');
   a('rings', '環', 'rings');
@@ -248,7 +248,7 @@ window.FL.dict = (function () {
   a('copy_join', '複製報到連結', 'Copy join link');
   a('open_screen', '開投影畫面', 'Open projector');
   a('class_h', '全班', 'Class');
-  a('stats_teams', '{0} 家工廠，共 {1} 人', '{0} factories, {1} people');
+  a('stats_teams', '{0} 家工廠，共 {1} 人可上工', '{0} factories, {1} available workers');
   a('waiting_for', '還在等', 'Waiting for');
   a('teams_in', '已報到的工廠', 'Factories checked in');
   a('all_in', '全部到齊。', 'Everyone is in.');
@@ -346,7 +346,7 @@ window.FL.dict = (function () {
   a('roster_dup', '名稱重複或不是英文：{0}', 'Duplicate or non-English name: {0}');
   a('roster_joined', '已報到', 'Checked in');
   a('roster_waiting', '尚未報到', 'Not yet');
-  a('roster_count', '已報到 {0} / {1} 組 · {2} 人', '{0} of {1} groups checked in · {2} people');
+  a('roster_count', '已報到 {0} / {1} 組 · {2} 人可上工', '{0} of {1} groups checked in · {2} available workers');
   a('roster_screen_tip', '找到你們的桌號，在手機輸入同一個英文名。', 'Find your table and type the same name on your phone.');
   a('roster_hint', '輸入投影幕上你們桌號旁的英文名（大小寫不拘）。', 'Type the name shown next to your table on the screen (any capitalization).');
   a('err_roster_name', '桌 {0} 的名字不是這個。請看投影，輸入你們桌號旁的名字。', 'That is not the name for Table {0}. Check the screen and type the name next to your table.');

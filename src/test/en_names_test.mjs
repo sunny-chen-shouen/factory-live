@@ -102,7 +102,7 @@ console.log('PASS: English by default, remembered language, English names (valid
   assert.equal(C2.rosterOf({}), null); assert.equal(C2.rosterOf({ roster: { names: [] } }), null);
   F2.store.refresh = async () => {};
   const joined = [{ id: 'x', name: 'Panda', table_no: 2, present: 4 }];
-  for (const [lang, teams, want] of [['en', [], /0 of 15 groups checked in · 0 people/], ['zh', [], /已報到 0 \/ 15 組/], ['en', joined, /1 of 15 groups checked in · 4 people/]]) {
+  for (const [lang, teams, want] of [['en', [], /0 of 15 groups checked in · 0 available workers/], ['zh', [], /已報到 0 \/ 15 組/], ['en', joined, /1 of 15 groups checked in · 4 available workers/]]) {
     F2.lang = lang;
     F2.store.snap = { session: { code: 'ROST', phase: 'lobby', reveal: 0, params: { p: 2, w: 4, F: 9, roster: { names } }, rev: 1, shift: {} }, teams, runs: [], decisions: [], locked: [] };
     w2.history.replaceState({}, '', '#/screen/ROST'); F2.render(true);

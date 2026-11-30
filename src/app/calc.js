@@ -253,11 +253,11 @@
   }
 
   /* Factory names: simple, common English words, shown identically in both languages. */
-  var NAME_POOL = ['Apple', 'Panda', 'Tiger', 'Sunny', 'River', 'Star', 'Maple', 'Ocean', 'Rocket', 'Lemon', 'Cloud', 'Berry',
-    'Mango', 'Comet', 'Falcon', 'Ginger', 'Harbor', 'Jade', 'Kiwi', 'Lotus', 'Moon', 'Olive', 'Pepper', 'Robin', 'Tulip',
-    'Willow', 'Zebra', 'Amber', 'Bamboo', 'Cedar', 'Dolphin', 'Forest', 'Honey', 'Island', 'Koala', 'Lion', 'Meadow', 'Peach',
-    'Rain', 'Snow', 'Wave', 'Coral', 'Daisy', 'Eagle', 'Fox', 'Grape', 'Hill', 'Ivy', 'Jelly', 'Lake', 'Mint', 'Nut', 'Owl',
-    'Pine', 'Rose', 'Sky', 'Tea', 'Violet', 'Wolf', 'Bear', 'Cherry', 'Dune', 'Fern', 'Gold'];
+  var NAME_POOL = ['Apple', 'Panda', 'Tiger', 'Sunny', 'River', 'Star', 'Cat', 'Dog', 'Fish', 'Lemon', 'Cloud', 'Bird',
+    'Mango', 'Moon', 'Bear', 'Sun', 'Rain', 'Snow', 'Sky', 'Sea', 'Tree', 'Flower', 'Rose', 'Duck', 'Frog', 'Rabbit',
+    'Lion', 'Fox', 'Bee', 'Milk', 'Tea', 'Cake', 'Bread', 'Rice', 'Egg', 'Book', 'Pen', 'Ball', 'Car', 'Bus', 'Train',
+    'Boat', 'Bike', 'Red', 'Blue', 'Green', 'Pink', 'Gold', 'Happy', 'Lucky', 'Smile', 'Music', 'Honey', 'Peach',
+    'Grape', 'Banana', 'Orange', 'Kiwi', 'Cherry', 'Pizza', 'Candy', 'Cookie', 'House', 'Park'];
   var NAME_MAX = 16, NAME_RE = /^[A-Za-z][A-Za-z0-9 .'&-]{0,15}$/; // short names stay readable on a 20-tile projector
   function cleanName(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function validName(s) { return NAME_RE.test(cleanName(s)); }
