@@ -5,7 +5,7 @@ This document distinguishes expected rejection tests from application failures. 
 ## Passing automated checks
 
 - Existing regression suite: PASS.
-- Classroom SQL/model tests with both additive migrations: PASS, 198 assertions, including 14 and 13 factories, mixed three/four-person groups, ownership, duplicate/older/stale requests, incomplete renewal, stops/exits, TA corrections, old-room compatibility and rollback without data loss.
+- Classroom SQL/model tests with additive migrations 004–006: PASS, 198 assertions, including 14 and 13 factories, mixed three/four-person groups, ownership, duplicate/older/stale requests, incomplete renewal, stops/exits, TA corrections, old-room compatibility and rollback without data loss.
 - Classroom JSDOM tests: PASS, 84 bilingual role/phase screens, plus actual click-flow regression for selecting table 2 then changing attendance to 3 (table stays 2), automatic save failure/retry/latest intent, blank versus zero, corrections, recovery link, decision-cache reset and CSV.
 - All 13 RPC argument contracts: PASS.
 - Live phone-ownership regression: PASS. Original token resumes; a different token and legacy public rejoin are rejected; only an authenticated teacher can restore a phone; all scores remain intact.
@@ -37,7 +37,7 @@ The first attempts did encounter network timeouts with a 10-second client timeou
 - Phone check-in at 390×844 exposed a table-selection reset after changing attendance. Fixed with persistent selected-table state and a regression test.
 - Old public rejoin exposed existing factory tokens. Replaced for new classroom rooms with a device-held private claim; ordinary check-in remains table + attendance + Join. Teacher-only private recovery preserves records.
 - Final projector ranking split into two readable seven-row tables for fourteen factories. Clock and host control heights stabilized. Actual renewal/exit totals retained.
-- These final UI changes still require visual inspection on the isolated acceptance page before the production homepage is updated.
+- Real-browser acceptance on the isolated page is complete for the full three-round flow (TE7Z): fourteen factories, mixed attendance, self-report zero and correction, N/A fourth trial, rapid hiring changes, incomplete renewal gate, renewal with zero workers, phone/teacher refresh, private phone recovery, TA scored-output correction, final ranking and an actual CSV download. Teacher, student and projector agreed on Apple outputs 0/11/0 and profits -12/-2/-12, total -26. Four other factories exited with third-round profit 0. At 1363×936 the fourteen-factory projector and final two-column ranking fit without clipping. The earlier phone check-in was inspected at 390×844. Final native mobile screenshots and physical offline/reconnect remain separate unperformed checks; no human class timing is claimed.
 
 ## Deployment boundary
 

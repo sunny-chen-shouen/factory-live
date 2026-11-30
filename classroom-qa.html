@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="2026-12-01-classroom-v2.3">
+<meta name="application-version" content="2026-12-01-classroom-v2.4">
 <title>Factory LIVE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -1983,11 +1983,14 @@ window.FL.dict = (function () {
       if (view.update) view.update(r);
       clearTimeout(pending); pending = setTimeout(function () { FL.render(false); }, 900); return;
     }
+    // Preserve panels the teacher/student opened while the same stage refreshes.
+    var openPanels = FL._renderContext===ctx ? FL.$$('details[open]').map(function(d){var summary=d.querySelector('summary');return summary?summary.textContent:'';}) : [];
     FL._renderContext=ctx;
     document.body.className = r.role === 'screen' ? 'screen' : '';
     var app = FL.$('#app');
     var y = window.scrollY;
     app.innerHTML = view(r);
+    FL.$$('details',app).forEach(function(d){var summary=d.querySelector('summary');if(summary&&openPanels.indexOf(summary.textContent)>=0)d.open=true;});
     if (view.after) view.after(r);
     window.scrollTo(0, y);
     FL.tick();
@@ -3317,7 +3320,7 @@ window.FL.dict = (function () {
   // Draft counts survive renders and refreshes, but are scoped to this exact shift.
   var reportDraft={},reportBusy={},reportError={};
   function reportKey(s,tm,kind,L){return 'fl_output_'+s.session.code+'_'+tm.id+'_'+kind+'_'+L+'_'+String(s.session.shift.id);}
-  function output(s,tm,kind,L){var sh=FL.shiftOf(s),st=FL.shiftState(sh);if(st.st!=='done')return '<p class="small muted">'+t('v_produce')+'</p>';
+  function output(s,tm,kind,L){var sh=FL.shiftOf(s),st=FL.shiftState(sh);if(st.st!=='done')return '';
     var r=s.runs.find(function(r){return r.team_id===tm.id&&r.kind===kind&&r.L===L&&String(r.shift_id)===String(sh.id);}),key=reportKey(s,tm,kind,L);
     if(reportDraft[key]==null){var raw=FL.ls.get(key);reportDraft[key]=raw==null?(r?String(r.q):''):raw;}
     var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="2147483647" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(r?'<div class="v-submitted" role="status">'+t('v_submitted',r.q)+'</div>':'')+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t(r?'v_resubmit':'v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
@@ -3337,7 +3340,7 @@ window.FL.dict = (function () {
   function recovery(){return '<details class="v-recovery"><summary>'+t('v_connection')+'</summary><div class="row wrap"><button class="btn sm" data-act="vreconnect">'+t('v_refresh')+'</button><button class="btn sm ghost" data-act="vchange">'+t('v_change_room')+'</button></div></details>';}
   FL.acts.vattendance=function(el){return FL.run(FL.api.updateTeam(FL.me.team_id,FL.me.token,+el.dataset.n),t('toast_saved'));};
   FL.acts.vreconnect=function(){return FL.store.refresh().then(function(){FL.refreshMine();FL.render(true);});};
-  FL.acts.vchange=function(el){if(!FL.hostParts.twice(el,t('v_change_note')))return;save=null;FL.acts.leave();};
+  FL.acts.vchange=function(el){if(!FL.hostParts.twice(el,t('v_change_note')))return;var s=FL.snap(),tm=s&&my(s);if(tm&&FL.me)FL.ls.set(claimKey(s.session.code,tm.table_no),FL.me.token);save=null;FL.acts.leave();};
   var joinSnap=null,joinBusy=false,joinCode='',joinPresent=4,joinTable=1;
   function lookup(code){code=String(code||'').trim().toUpperCase();if(code.length!==4||joinBusy||code===joinCode&&joinSnap)return;joinBusy=true;joinCode=code;return FL.api.snapshot(code).then(function(s){if(joinCode===code)joinSnap=s;}).catch(function(err){FL.showError(err);}).finally(function(){joinBusy=false;FL.render(true);});}
   FL.changes.vcode=function(el){joinSnap=null;return lookup(el.value);};
@@ -3413,7 +3416,7 @@ window.FL.dict = (function () {
     if(H.tab==='teams')body=FL.hostParts.teams(s);
     else if(H.tab==='tools')body=recoveryTools(s)+'<details class="card"><summary>'+t('v_market')+' / '+t('v_timing')+'</summary>'+FL.hostParts.params(s)+'</details>'+FL.hostParts.tools(s);
     else if(ph==='lobby')body=FL.hostParts.roster(s)+'<p>'+t('stats_teams',FL.active(s).length,FL.active(s).reduce(function(n,tm){return n+tm.present;},0))+'</p>'+rules();
-    else if(['practice','trial'].includes(ph)||/^run/.test(ph))body='<section class="v-host-stage">'+FL.cdHTML(s)+'<div><h2>'+t(ph==='practice'?'v_practice':ph==='trial'?'trial_shift':'run_h',ph==='trial'?(s.session.shift.L||1):C.roundNumber(C.phasePeriod(ph),p))+'</h2><p>'+t('v_produce')+'</p><p class="small muted">'+t('v_report_cue')+'</p></div></section>'+overrides(s);
+    else if(['practice','trial'].includes(ph)||/^run/.test(ph))body='<section class="v-host-stage">'+FL.cdHTML(s)+'<div><h2>'+t(ph==='practice'?'v_practice':ph==='trial'?'trial_shift':'run_h',ph==='trial'?(s.session.shift.L||1):C.roundNumber(C.phasePeriod(ph),p))+'</h2><p>'+t(ph==='practice'?'v_practice_workers':'v_produce')+'</p><p class="small muted">'+t(ph==='practice'?'v_practice':FL.shiftState(FL.shiftOf(s)).st==='done'?'v_report_cue':'v_wait_cue')+'</p></div></section>'+overrides(s);
     else if(ph==='market')body='<section class="card"><h2>'+t('market_h')+'</h2>'+params(s)+lease(s,0)+'<p class="small muted">'+t('v_times',p.practice_secs,p.trial_secs,p.secs)+'</p></section>';
     else if(/^decide/.test(ph))body='<section class="card"><h2>'+t('v_decision_cue')+'</h2>'+params(s)+lease(s,C.phasePeriod(ph))+'</section>'+overrides(s);
     else body=stats(s);
@@ -3442,7 +3445,7 @@ window.FL.dict = (function () {
     else if(ph==='market')body='<section class="v-screen-market"><div><h1>'+t('market_h')+'</h1>'+params(s)+lease(s,0)+'</div><div class="chartbox">'+FL.screenParts.chart(s).svg+'</div></section>';
     else if(/^ledger/.test(ph))body='<section class="v-screen-results"><h1>'+t('v_round',per+1)+' · '+t('v_results')+'</h1>'+params(s)+profitPlot(s,per)+'</section>';
     else if(ph==='debrief'){var choices=FL.active(s).map(function(tm){return C.ledger(tm,s).periods[2];}),renewCount=choices.filter(function(p){return p.decided&&p.renew;}).length,exitCount=choices.filter(function(p){return p.decided&&!p.renew;}).length;body='<section class="v-screen-results"><h1>'+t('v_final_cue')+'</h1>'+params(s)+'<p class="v-final-counts">'+t('v_counts',renewCount,exitCount,choices.length-renewCount-exitCount)+'</p>'+ranking(s,false)+'</section>';}
-    else body='<section class="v-screen-stage"><div><h1>'+t('ph_'+ph)+'</h1><p>'+(ph==='practice'?t('v_practice'):ph==='trial'&&sh?t('trial_shift',sh.L):/^decide/.test(ph)?t('v_decision_cue'):t('v_produce'))+'</p>'+(/^decide/.test(ph)?params(s)+lease(s,per):'<div class="small">'+t(st.st==='done'?'v_report_cue':'v_wait_cue')+'</div>')+'<div class="v-screen-progress">'+progress(s)+'</div></div>'+(['practice','trial'].includes(ph)||/^run/.test(ph)?FL.cdHTML(s):'')+'</section>'+tiles(s);
+    else body='<section class="v-screen-stage"><div><h1>'+t('ph_'+ph)+'</h1><p>'+(ph==='practice'?t('v_practice'):ph==='trial'&&sh?t('trial_shift',sh.L):/^decide/.test(ph)?t('v_decision_cue'):t('v_produce'))+'</p>'+(/^decide/.test(ph)?params(s)+lease(s,per):'<div class="small">'+t(ph==='practice'?'v_practice':st.st==='done'?'v_report_cue':st.st==='run'?'v_produce':st.st==='paused'?'v_paused':'v_wait_cue')+'</div>')+'<div class="v-screen-progress">'+progress(s)+'</div></div>'+(['practice','trial'].includes(ph)||/^run/.test(ph)?FL.cdHTML(s):'')+'</section>'+tiles(s);
     return '<div class="screenwrap v-screen">'+FL.screenParts.head(s)+'<main class="screenbody phase-'+ph+'">'+body+'</main></div>';
   };
   FL.views.screen.after=function(r){if(!v2(FL.snap())&&oldScreen.after)oldScreen.after(r);};
