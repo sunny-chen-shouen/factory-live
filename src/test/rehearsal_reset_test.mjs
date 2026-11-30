@@ -18,4 +18,6 @@ await FL.acts.hreset({dataset:{armed:'1',scope:'runs'}});
 FL.bots.tick();await drain();assert.equal(calls.length,2,'same factories decide again after reset');
 FL.bots.reload();FL.bots.tick();FL.host={code:'ELSE',key:'other'};await drain();assert.equal(calls.length,2,'late bot callbacks cannot write after switching rooms');
 FL.host={code:'TEST',key:'qa-only'};FL.bots.reload();FL.bots.tick();FL.store.snap.session.phase='market';await drain();assert.equal(calls.length,2,'late decisions cannot write in a later phase');
+FL.store.snap.session.phase='trial';FL.store.snap.session.shift={};FL.store.snap.runs=[{team_id:'a',kind:'trial',L:2,q:6,status:'disputed'}];FL.render(true);
+assert.ok(w.document.querySelector('[data-act=hq2]'),'trial disputes have a visible Set final control');
 dom.window.close();console.log('PASS: rehearsal bots resume after reset; stale queued decisions do not cross rooms or phases');
