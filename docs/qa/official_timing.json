@@ -1,0 +1,1581 @@
+{
+  "mode": "official",
+  "kind": "14 simulated API clients, real wall clock; not a human rehearsal",
+  "code": "6TQ9",
+  "started_at": "2026-11-30T17:50:01.989Z",
+  "completed_at": "2026-11-30T18:02:52.828Z",
+  "durations": {
+    "practice_secs": 30,
+    "trial_secs": 30,
+    "secs": 60
+  },
+  "steps": [
+    {
+      "phase": "lobby",
+      "seconds": 17.1
+    },
+    {
+      "phase": "practice",
+      "seconds": 38.4
+    },
+    {
+      "phase": "trials",
+      "seconds": 190.6
+    },
+    {
+      "phase": "market",
+      "seconds": 22.2
+    },
+    {
+      "phase": "round1",
+      "seconds": 142.4
+    },
+    {
+      "phase": "round2",
+      "seconds": 172
+    },
+    {
+      "phase": "round3",
+      "seconds": 167.4
+    },
+    {
+      "phase": "final_validation_export",
+      "seconds": 9.9
+    }
+  ],
+  "total_seconds": 770.8,
+  "snapshot": {
+    "now": 1796061772755,
+    "runs": [
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "reporter": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989010,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "reporter": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989002,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "reporter": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989014,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989007,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "reporter": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989012,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "reporter": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989006,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "reporter": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989008,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "reporter": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989011,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "reporter": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989005,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989013,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989003,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989001,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989009,
+        "flow_epoch": 4
+      },
+      {
+        "L": 1,
+        "q": 3,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "reporter": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "shift_id": "e5d88a67-d7b6-4d2e-980a-c2377edc8554",
+        "client_seq": 1796061001989004,
+        "flow_epoch": 4
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "reporter": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989082,
+        "flow_epoch": 11
+      },
+      {
+        "L": 4,
+        "q": 13,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "reporter": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989075,
+        "flow_epoch": 11
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989015,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "reporter": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989028,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "reporter": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989025,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "reporter": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989016,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "reporter": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989020,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "reporter": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989026,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989017,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "reporter": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989019,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "reporter": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989018,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "reporter": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989024,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989021,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989023,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989027,
+        "flow_epoch": 5
+      },
+      {
+        "L": 2,
+        "q": 5,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "reporter": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "shift_id": "c3dc88ee-137e-442d-a45f-b846119e24f0",
+        "client_seq": 1796061001989022,
+        "flow_epoch": 5
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989029,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "reporter": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989033,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "reporter": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989034,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "reporter": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989036,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "reporter": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989030,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989031,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989041,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "reporter": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989040,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989035,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "reporter": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989032,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "reporter": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989039,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "reporter": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989042,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "reporter": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989038,
+        "flow_epoch": 6
+      },
+      {
+        "L": 3,
+        "q": 6,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "3d8c3067-33a7-4569-bb74-65708947da26",
+        "client_seq": 1796061001989037,
+        "flow_epoch": 6
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989046,
+        "flow_epoch": 7
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "reporter": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989048,
+        "flow_epoch": 7
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989049,
+        "flow_epoch": 7
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989047,
+        "flow_epoch": 7
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "reporter": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989045,
+        "flow_epoch": 7
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989044,
+        "flow_epoch": 7
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "reporter": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989077,
+        "flow_epoch": 11
+      },
+      {
+        "L": 4,
+        "q": 7,
+        "kind": "trial",
+        "status": "confirmed",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "9ecee1d5-42d9-4515-a1dd-b1b4c5722dd0",
+        "client_seq": 1796061001989052,
+        "flow_epoch": 7
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989073,
+        "flow_epoch": 11
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "reporter": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989074,
+        "flow_epoch": 11
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989078,
+        "flow_epoch": 11
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "reporter": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989072,
+        "flow_epoch": 11
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "reporter": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989079,
+        "flow_epoch": 11
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989081,
+        "flow_epoch": 11
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "reporter": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989080,
+        "flow_epoch": 11
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p0",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061001989076,
+        "flow_epoch": 11
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "reporter": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989102,
+        "flow_epoch": 15
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p0",
+        "status": "host",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "a635eea5-f821-4684-b116-8582175736b4",
+        "client_seq": 1796061407591000,
+        "flow_epoch": 11
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989111,
+        "flow_epoch": 15
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "reporter": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989110,
+        "flow_epoch": 15
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "reporter": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989112,
+        "flow_epoch": 15
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "reporter": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989104,
+        "flow_epoch": 15
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "reporter": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989109,
+        "flow_epoch": 15
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "reporter": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989107,
+        "flow_epoch": 15
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989108,
+        "flow_epoch": 15
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989103,
+        "flow_epoch": 15
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989106,
+        "flow_epoch": 15
+      },
+      {
+        "L": 4,
+        "q": 13,
+        "kind": "p1",
+        "status": "confirmed",
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "reporter": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061001989105,
+        "flow_epoch": 15
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p1",
+        "status": "host",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "958d6161-e4e4-4561-9c27-b4d531cd7e55",
+        "client_seq": 1796061576289000,
+        "flow_epoch": 15
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "reporter": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989135,
+        "flow_epoch": 19
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "reporter": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989139,
+        "flow_epoch": 19
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "reporter": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989133,
+        "flow_epoch": 19
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "reporter": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989136,
+        "flow_epoch": 19
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "reporter": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989137,
+        "flow_epoch": 19
+      },
+      {
+        "L": 3,
+        "q": 12,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "reporter": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989134,
+        "flow_epoch": 19
+      },
+      {
+        "L": 1,
+        "q": 6,
+        "kind": "p2",
+        "status": "confirmed",
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "reporter": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061001989138,
+        "flow_epoch": 19
+      },
+      {
+        "L": 2,
+        "q": 10,
+        "kind": "p2",
+        "status": "host",
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "reporter": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "shift_id": "2aa2040b-edbf-4983-8d22-2b53d7ba81a1",
+        "client_seq": 1796061745699000,
+        "flow_epoch": 19
+      }
+    ],
+    "teams": [
+      {
+        "id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464",
+        "name": "Apple",
+        "present": 4,
+        "table_no": 1
+      },
+      {
+        "id": "59843a20-99a7-45f9-82cc-d093d5ea0d10",
+        "name": "Panda",
+        "present": 3,
+        "table_no": 2
+      },
+      {
+        "id": "29a1b791-f453-4524-b50f-7d6005b1d11f",
+        "name": "Tiger",
+        "present": 4,
+        "table_no": 3
+      },
+      {
+        "id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2",
+        "name": "Sunny",
+        "present": 3,
+        "table_no": 4
+      },
+      {
+        "id": "c936c628-560a-400f-ab9c-eef669a5f8d1",
+        "name": "River",
+        "present": 4,
+        "table_no": 5
+      },
+      {
+        "id": "36062232-aa31-4b0b-a687-3d4c76ef26aa",
+        "name": "Star",
+        "present": 3,
+        "table_no": 6
+      },
+      {
+        "id": "f8f4dea6-65a8-4704-9c32-622c684ec69d",
+        "name": "Cat",
+        "present": 4,
+        "table_no": 7
+      },
+      {
+        "id": "0da8cdce-f0a2-4a36-9926-a70299727bf2",
+        "name": "Dog",
+        "present": 3,
+        "table_no": 8
+      },
+      {
+        "id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f",
+        "name": "Fish",
+        "present": 4,
+        "table_no": 9
+      },
+      {
+        "id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5",
+        "name": "Lemon",
+        "present": 3,
+        "table_no": 10
+      },
+      {
+        "id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a",
+        "name": "Cloud",
+        "present": 4,
+        "table_no": 11
+      },
+      {
+        "id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5",
+        "name": "Bird",
+        "present": 3,
+        "table_no": 12
+      },
+      {
+        "id": "6792582e-4b58-489f-965b-61574abd8bfa",
+        "name": "Mango",
+        "present": 4,
+        "table_no": 13
+      },
+      {
+        "id": "dc460879-b656-42e5-a6cf-e4c6d543f829",
+        "name": "Moon",
+        "present": 3,
+        "table_no": 14
+      }
+    ],
+    "locked": [
+      {
+        "period": 0,
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1"
+      },
+      {
+        "period": 0,
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa"
+      },
+      {
+        "period": 1,
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f"
+      },
+      {
+        "period": 1,
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1"
+      },
+      {
+        "period": 1,
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829"
+      },
+      {
+        "period": 1,
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2"
+      },
+      {
+        "period": 2,
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa"
+      },
+      {
+        "period": 2,
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829"
+      },
+      {
+        "period": 0,
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f"
+      },
+      {
+        "period": 0,
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829"
+      },
+      {
+        "period": 0,
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2"
+      },
+      {
+        "period": 1,
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5"
+      },
+      {
+        "period": 1,
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f"
+      },
+      {
+        "period": 1,
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a"
+      },
+      {
+        "period": 1,
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464"
+      },
+      {
+        "period": 2,
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2"
+      },
+      {
+        "period": 2,
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1"
+      },
+      {
+        "period": 0,
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa"
+      },
+      {
+        "period": 0,
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5"
+      },
+      {
+        "period": 0,
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5"
+      },
+      {
+        "period": 0,
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f"
+      },
+      {
+        "period": 0,
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464"
+      },
+      {
+        "period": 1,
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10"
+      },
+      {
+        "period": 1,
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2"
+      },
+      {
+        "period": 1,
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa"
+      },
+      {
+        "period": 2,
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2"
+      },
+      {
+        "period": 0,
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d"
+      },
+      {
+        "period": 0,
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a"
+      },
+      {
+        "period": 0,
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2"
+      },
+      {
+        "period": 0,
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10"
+      },
+      {
+        "period": 1,
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa"
+      },
+      {
+        "period": 1,
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d"
+      },
+      {
+        "period": 1,
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5"
+      },
+      {
+        "period": 2,
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa"
+      },
+      {
+        "period": 2,
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d"
+      },
+      {
+        "period": 2,
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f"
+      },
+      {
+        "period": 2,
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f"
+      },
+      {
+        "period": 2,
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5"
+      },
+      {
+        "period": 2,
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a"
+      },
+      {
+        "period": 2,
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5"
+      },
+      {
+        "period": 2,
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10"
+      },
+      {
+        "period": 2,
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464"
+      }
+    ],
+    "session": {
+      "rev": 175,
+      "code": "6TQ9",
+      "phase": "debrief",
+      "shift": {},
+      "params": {
+        "F": 12,
+        "p": 2,
+        "w": 6,
+        "kmax": 4,
+        "secs": 60,
+        "qa_tag": "classroom-v2-official",
+        "roster": {
+          "names": [
+            "Apple",
+            "Panda",
+            "Tiger",
+            "Sunny",
+            "River",
+            "Star",
+            "Cat",
+            "Dog",
+            "Fish",
+            "Lemon",
+            "Cloud",
+            "Bird",
+            "Mango",
+            "Moon"
+          ]
+        },
+        "trial_secs": 30,
+        "classroom_v2": true,
+        "practice_secs": 30,
+        "timing_locked": true,
+        "extended_rounds": true,
+        "market_published": true
+      },
+      "reveal": 2,
+      "flow_epoch": 21
+    },
+    "decisions": [
+      {
+        "L": 4,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f"
+      },
+      {
+        "L": 4,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2"
+      },
+      {
+        "L": 0,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa"
+      },
+      {
+        "L": 0,
+        "renew": false,
+        "period": 2,
+        "predict": null,
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "dc460879-b656-42e5-a6cf-e4c6d543f829"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f"
+      },
+      {
+        "L": 0,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464"
+      },
+      {
+        "L": 0,
+        "renew": false,
+        "period": 2,
+        "predict": null,
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2"
+      },
+      {
+        "L": 0,
+        "renew": false,
+        "period": 2,
+        "predict": null,
+        "team_id": "c936c628-560a-400f-ab9c-eef669a5f8d1"
+      },
+      {
+        "L": 0,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "0da8cdce-f0a2-4a36-9926-a70299727bf2"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d"
+      },
+      {
+        "L": 0,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "1d1e3c14-1a7b-4740-8dba-ceb71c442dd2"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 0,
+        "predict": null,
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10"
+      },
+      {
+        "L": 0,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "36062232-aa31-4b0b-a687-3d4c76ef26aa"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 1,
+        "predict": null,
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "6792582e-4b58-489f-965b-61574abd8bfa"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "f8f4dea6-65a8-4704-9c32-622c684ec69d"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "29a1b791-f453-4524-b50f-7d6005b1d11f"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "3b2ef567-ca6b-4393-9835-9a9cf17c413f"
+      },
+      {
+        "L": 3,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "20fdb5f8-5525-4da0-9b07-1f977f12ddd5"
+      },
+      {
+        "L": 0,
+        "renew": false,
+        "period": 2,
+        "predict": null,
+        "team_id": "ce9d87fb-56d8-4a9a-9465-d53fd35b285a"
+      },
+      {
+        "L": 1,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "00d2711f-8bc8-465f-bb2c-7730c11ef2b5"
+      },
+      {
+        "L": 0,
+        "renew": false,
+        "period": 2,
+        "predict": null,
+        "team_id": "59843a20-99a7-45f9-82cc-d093d5ea0d10"
+      },
+      {
+        "L": 2,
+        "renew": true,
+        "period": 2,
+        "predict": null,
+        "team_id": "5b4f2460-b6fa-4de8-8a8c-de1559b2c464"
+      }
+    ]
+  },
+  "status": "PASS",
+  "expected_rejections": [
+    {
+      "request": "3-person factory reports 4-worker trial",
+      "expected": "bad_L",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    },
+    {
+      "request": "advance before decisions complete, round 1",
+      "expected": "teams_pending",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    },
+    {
+      "request": "advance before decisions complete, round 2",
+      "expected": "teams_pending",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    },
+    {
+      "request": "advance before decisions complete, round 3",
+      "expected": "teams_pending",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    },
+    {
+      "request": "delayed hiring after phase change, round 1",
+      "expected": "stale_phase",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    },
+    {
+      "request": "delayed hiring after phase change, round 2",
+      "expected": "stale_phase",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    },
+    {
+      "request": "delayed hiring after phase change, round 3",
+      "expected": "stale_phase",
+      "actual": "rejected, assert.rejects passed",
+      "status": "PASS"
+    }
+  ],
+  "cross_stage_validation_seconds": 10.8
+}

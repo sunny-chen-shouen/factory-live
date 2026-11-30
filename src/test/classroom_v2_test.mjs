@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {PGlite} from '@electric-sql/pglite';
 const C=createRequire(import.meta.url)('../app/calc.js');
 const db=new PGlite();await db.exec('create role anon nologin;create role authenticated nologin;');
-for(const f of ['001_factory_live','002_search_path','003_extended_rounds','004_classroom_v2'])await db.exec(fs.readFileSync('sql/'+f+'.sql','utf8'));
+for(const f of ['001_factory_live','002_search_path','003_extended_rounds','004_classroom_v2','005_factory_claims'])await db.exec(fs.readFileSync('sql/'+f+'.sql','utf8'));
 let checks=0;function ok(v,m){assert.ok(v,m);checks++;}
 const q=async(s,p=[])=> (await db.query(s,p)).rows;
 const reject=async(f,re)=>{await assert.rejects(f,re);checks++;};
@@ -13,12 +13,16 @@ async function run(n){
  const key='classroom-test',code=(await q('select fl_create($1) c',[key]))[0].c;
  let s=await snap(code);const names=C.defaultRoster(14);
  await q('select fl_host_set($1,$2,$3)',[code,key,JSON.stringify({params:{classroom_v2:true,extended_rounds:true,roster:{names},practice_secs:30,trial_secs:30,secs:60}})]);
- let teams=[];for(let i=0;i<n;i++)teams.push((await q('select fl_join($1,$2,$3,$4) j',[code,names[i],i+1,i%2?3:4]))[0].j);
+ let teams=[];for(let i=0;i<n;i++)teams.push((await q('select fl_join_v2($1,$2,$3,$4) j',[code,i+1,i%2?3:4,crypto.randomUUID()+crypto.randomUUID()]))[0].j);
  s=await snap(code);ok(s.teams.length===n,'mixed factories joined');
- await reject(()=>q('select fl_join($1,$2,1,2)',[code,names[0]]),/bad_present/);
- await reject(()=>q("select fl_join($1,'Wrong',1,4)",[code]),/bad_name/);
+ await reject(()=>q('select fl_join_v2($1,1,2,$2)',[code,crypto.randomUUID()]),/bad_present/);
+ await reject(()=>q('select fl_join_v2($1,15,4,$2)',[code,crypto.randomUUID()]),/bad_name/);
  const a=teams[0],b=teams[1];
- ok((await q('select fl_join($1,$2,1,4) j',[code,names[0]]))[0].j.token===a.token,'rejoin restores identity');
+ ok((await q('select fl_join_v2($1,1,4,$2) j',[code,a.token]))[0].j.token===a.token,'only the original claim restores identity');
+ await reject(()=>q('select fl_join_v2($1,1,4,$2)',[code,crypto.randomUUID()]),/table_taken/);
+ await reject(()=>q('select fl_join($1,$2,1,4)',[code,names[0]]),/refresh_required/);
+ await reject(()=>q('select fl_host_rejoin_v2($1,$2,$3,$4)',[code,'wrong',a.team_id,s.session.flow_epoch]),/bad_host_key/);
+ ok((await q('select fl_host_rejoin_v2($1,$2,$3,$4) j',[code,key,a.team_id,s.session.flow_epoch]))[0].j.token===a.token,'teacher can restore a phone without deleting scores');
  const patch=async(p)=>{s=await snap(code);await q('select fl_host_set($1,$2,$3)',[code,key,JSON.stringify({...p,_epoch:s.session.flow_epoch})]);s=await snap(code);};
  const finish=async()=>{await q("update fl_sessions set shift=jsonb_set(shift,'{ends_at}',to_jsonb(fl_now()-1)) where code=$1",[code]);s=await snap(code);};
  const start=async(L)=>{s=await snap(code);await patch({shift:{id:'test-'+s.session.flow_epoch,phase:s.session.phase,L,secs:C.shiftSeconds(s.session.params,s.session.phase)},...(s.session.phase==='trial'?{params:{timing_locked:true}}:{})});};
@@ -62,6 +66,7 @@ async function run(n){
   await q('select fl_decide_v2($1,$2,$3,true,1,$4,11)',[a.team_id,a.token,per,ep]);
   s=await snap(code);ok(!s.decisions.some(d=>d.period===per),'choices private before production');
   const mine=(await q('select fl_my_decisions($1,$2) d',[a.team_id,a.token]))[0].d.find(d=>d.period===per);ok(mine.L===2,'latest decision wins');
+  if(per===0){await q('select fl_host_decide_v2($1,$2,$3,0,true,1,$4)',[code,key,a.team_id,ep]);await q('select fl_host_decide_v2($1,$2,$3,0,true,2,$4)',[code,key,a.team_id,ep]);ok((await q('select fl_my_decisions($1,$2) d',[a.team_id,a.token]))[0].d.find(d=>d.period===0).L===2,'TA can enter and correct hiring decision');}
   await reject(()=>patch({params:{p:3}}),/market_locked/);
   await patch({phase:'run'+per,reveal:per,shift:{}});
   await reject(()=>q('select fl_decide_v2($1,$2,$3,true,1,$4,14)',[a.team_id,a.token,per,ep]),/stale_phase/);
@@ -92,4 +97,12 @@ async function run(n){
 await run(14);await run(13);
 // Model acceptance independent of production estimates.
 assert.deepEqual([0,1,2,3,4].map((L)=>C.profit(2,6,12,L,[0,6,10,12,13][L])),[-12,-6,-4,-6,-10]);checks++;
+const old=(await q("select fl_create('legacy-check') c"))[0].c;
+const oldA=(await q("select fl_join($1,'Legacy A',1,4) j",[old]))[0].j,oldB=(await q("select fl_join($1,'Legacy B',2,3) j",[old]))[0].j;
+await q("select fl_host_set($1,'legacy-check','{\"phase\":\"decide1\"}')",[old]);await q('select fl_submit($1,$2,1,true,2,null)',[oldA.team_id,oldA.token]);
+await q("select fl_host_set($1,'legacy-check','{\"phase\":\"run1\",\"reveal\":1}')",[old]);await q("select fl_report($1,$2,$3,'p1',2,10)",[oldB.team_id,oldB.token,oldA.team_id]);await q("select fl_confirm($1,$2,'p1',2,true)",[oldA.team_id,oldA.token]);
+ok((await snap(old)).runs[0].q===10,'old-room API contract works after both migrations');
+const countBefore=(await q('select count(*)::int n from fl_runs'))[0].n;
+await db.exec(fs.readFileSync('sql/rollback_classroom_v2.sql','utf8'));
+ok((await q('select count(*)::int n from fl_runs'))[0].n===countBefore,'rollback retains all data');ok((await snap(old)).runs[0].q===10,'rollback restores original snapshot contract');
 await db.close();console.log('PASS classroom v2 SQL/local model:',checks,'assertions (14 and 13 factories)');

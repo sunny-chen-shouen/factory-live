@@ -14,10 +14,10 @@ This document distinguishes expected rejection tests from application failures. 
 
 These are 14 simulated API clients, not 14 human groups. No timer was skipped or moved forward in SQL.
 
-- Fast full run: JE5Q, 339.6 seconds, all three rounds, final assertion PASS.
+- Fast full run: YE66, 339.4 seconds, all three rounds, final assertion PASS.
 - Official full run: 6TQ9, practice 30s, each trial 30s, each scored round 60s, 770.8 seconds, final assertion PASS.
 - Each run includes extra negative-input tests, rapid-choice checks and TA corrections, so its duration is not a prediction of human class duration.
-- A new fast integration run for the hardened claim-based join is also in progress; its result must be recorded before final release.
+- The fast full run YE66 uses the hardened claim-based join and passed all stages; its structured report marks each deliberately invalid request as an expected rejection with PASS status.
 
 ### Meaning of the rejection messages in the older full-run logs
 

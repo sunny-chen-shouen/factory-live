@@ -32,9 +32,8 @@
   FL.acts.hcreate = function () {
     var key = FL.$('#h_key').value;
     return FL.api.create(key).then(function (code) {
-      setHost(code, key);
-      // New rooms start with an assigned class list (15 groups, simple English names); teachers can change it in the lobby.
-      return FL.api.hostSet(code, key, { params: { roster: { names: window.FLCalc.defaultRoster(14) }, classroom_v2: true, extended_rounds: true, practice_secs: 30, trial_secs: 30, secs: 60 } }).then(function () { return FL.store.refresh && FL.store.refresh(); });
+      // Finish configuration before rendering the room, so no legacy controls flash on screen.
+      return FL.api.hostSet(code, key, { params: { roster: { names: window.FLCalc.defaultRoster(14) }, classroom_v2: true, extended_rounds: true, practice_secs: 30, trial_secs: 30, secs: 60 } }).then(function () { setHost(code, key); return FL.store.refresh && FL.store.refresh(); });
     }).catch(function (e) { FL.showError(e); });
   };
   FL.acts.hresume = function () {
@@ -313,7 +312,7 @@
 
   /* ------------------------------------------------ teams tab */
   function numInput(snap, tm, kind, L, run) {
-    return '<input class="inl" type="number" min="0" max="300" value="' + (run ? run.q : '') + '" data-change="hnum" data-team="' + tm.id + '" data-kind="' + kind + '" data-lv="' + L + '" aria-label="' + kind + ' ' + L + '">' +
+    return '<input class="inl" type="number" min="0" max="' + (snap.session.params.classroom_v2 ? 2147483647 : 300) + '" value="' + (run ? run.q : '') + '" data-change="hnum" data-team="' + tm.id + '" data-kind="' + kind + '" data-lv="' + L + '" aria-label="' + kind + ' ' + L + '">' +
       (run ? (run.status === 'disputed' ? ' <span class="chip bad">!</span>' : run.status === 'reported' ? ' <span class="chip">?</span>' : '') : '');
   }
   FL.acts.hnum = function (el) {
@@ -335,7 +334,7 @@
         var kind = 'p' + per;
         return '<td>' + d.L + '→ ' + numInput(snap, tm, kind, d.L, snap.runs.filter(function (r) { return r.team_id === tm.id && r.kind === kind; })[0]) + '</td>';
       };
-      return '<tr><td>' + tm.table_no + '</td><td><b>' + esc(tm.name) + '</b></td><td><input class="inl" type="number" min="0" max="4" value="' + tm.present + '" data-change="hk" data-team="' + tm.id + '" style="width:60px"></td>' + cells + (snap.session.params.extended_rounds ? prod(0) : '') + prod(1) + prod(2) +
+      return '<tr><td>' + tm.table_no + '</td><td><b>' + esc(tm.name) + '</b></td><td><input class="inl" type="number" min="0" max="4" value="' + tm.present + '" data-change="hk" data-team="' + tm.id + '" style="width:60px"' + (snap.session.params.classroom_v2 && snap.session.phase !== 'lobby' ? ' disabled' : '') + '></td>' + cells + (snap.session.params.extended_rounds ? prod(0) : '') + prod(1) + prod(2) +
         '<td><button class="btn sm ghost" data-act="hdel" data-team="' + tm.id + '">' + t('del') + '</button></td></tr>';
     }).join('');
     var summary = C.trialSummary(snap.runs, FL.active(snap)), stats = '';

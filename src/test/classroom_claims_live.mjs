@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),{FLApi}=require('../app/api.js');
+const cfg=/window.FL_CONFIG = \{ url: "([^"]+)", key: "([^"]+)"/.exec(fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8'));
+const api=FLApi.SupabaseApi({url:cfg[1],key:cfg[2]});
+const f=JSON.parse(fs.readFileSync(new URL('.classroom_official.json',import.meta.url),'utf8')),a=f.identities[0],s=await api.snapshot(f.code);
+const own=await api.joinV2(f.code,1,4,a.token);assert.equal(own.token,a.token);
+await assert.rejects(()=>api.joinV2(f.code,1,4,crypto.randomUUID()+crypto.randomUUID()),/table_taken/);
+await assert.rejects(()=>api.join(f.code,s.teams.find(t=>t.id===a.team_id).name,1,4),/refresh_required/);
+await assert.rejects(()=>api.hostRejoinV2(f.code,'wrong',a.team_id,s.session.flow_epoch),/bad_host_key/);
+await assert.rejects(()=>api.hostRejoinV2(f.code,f.key,a.team_id,s.session.flow_epoch-1),/stale_phase/);
+const recovered=await api.hostRejoinV2(f.code,f.key,a.team_id,s.session.flow_epoch);assert.equal(recovered.token,a.token);
+assert.equal((await api.snapshot(f.code)).runs.length,s.runs.length,'phone recovery preserves all scores');
+console.log('PASS live phone ownership: original claim resumes; other claim and old join rejected; teacher recovery authenticated and scores preserved');

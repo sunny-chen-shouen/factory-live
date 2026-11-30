@@ -6,14 +6,13 @@ import fs from 'node:fs';import assert from 'node:assert/strict';import {createR
 const require=createRequire(import.meta.url),C=require('../app/calc.js'),{FLApi}=require('../app/api.js');
 const cfg=/window.FL_CONFIG = \{ url: "([^"]+)", key: "([^"]+)"/.exec(fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8'));
 const api=FLApi.SupabaseApi({url:cfg[1],key:cfg[2]});
-for(const [name,fn] of Object.entries(api)){if(typeof fn==='function')api[name]=(...args)=>fn(...args).catch(err=>{console.error('RPC failed:',name,err.message);throw err;});}
 const mode=process.argv[2]||'fast',official=mode==='official',dur=official?{practice_secs:30,trial_secs:30,secs:60}:{practice_secs:1,trial_secs:1,secs:1};
-const key='qa-'+crypto.randomUUID(),started=Date.now(),names=C.defaultRoster(14);let s,seq=Date.now()*1000,steps=[],identities=[],code;
+const key='qa-'+crypto.randomUUID(),started=Date.now(),names=C.defaultRoster(14);let s,seq=Date.now()*1000,steps=[],identities=[],code,expectedRejections=[];
 const record=(phase,start,extra={})=>{const item={phase,seconds:Math.round((Date.now()-start)/100)/10,...extra};steps.push(item);console.log(JSON.stringify(item));};
 const snap=async()=>{s=await api.snapshot(code);assert.equal(s.session.code,code);return s;};
 const patch=async p=>{await api.hostSet(code,key,{...p,_epoch:s.session.flow_epoch});await snap();};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const rejected=async(p,re)=>{await assert.rejects(p,re);};
+const rejected=async(p,re)=>{await assert.rejects(p,re);const result={test:'expected rejection',expected:re.source,actual:'rejected as required',status:'PASS'};expectedRejections.push(result);console.log(JSON.stringify(result));};
 async function shift(L){await patch({shift:{phase:s.session.phase,id:crypto.randomUUID(),L,secs:C.shiftSeconds(s.session.params,s.session.phase)},...(s.session.phase==='trial'?{params:{timing_locked:true}}:{})});
  // Wait the actual server duration plus preparation countdown, using clock offset.
  while(s.now<s.session.shift.ends_at){await sleep(Math.min(1000,s.session.shift.ends_at-s.now+80));await snap();}
@@ -21,9 +20,9 @@ async function shift(L){await patch({shift:{phase:s.session.phase,id:crypto.rand
 }
 async function reports(kind,L){const sh=s.session.shift,epoch=s.session.flow_epoch;await Promise.all(identities.map(async(b,i)=>{const tm=s.teams.find(t=>t.id===b.team_id),d=kind==='trial'?null:C.decisionOf(s.decisions,tm.id,+kind[1]),workers=kind==='trial'?L:d&&d.renew?d.L:0;if(!workers||workers>tm.present)return;const q=(kind==='trial'?[0,3,5,6,7]:[0,6,10,12,13])[workers];const n=++seq;await api.reportSelf(b.team_id,b.token,kind,workers,q,sh.id,epoch,n);}));await snap();assert.equal(C.pendingV2(s).length,0);}
 try{
- let at=Date.now();code=await api.create(key);await snap();await api.hostSet(code,key,{params:{classroom_v2:true,extended_rounds:true,roster:{names},p:2,w:6,F:12,...dur,qa_tag:'classroom-v2-'+mode}});await snap();identities=await Promise.all(names.map((name,i)=>api.join(code,name,i+1,i%2?3:4)));await snap();assert.equal(s.teams.length,14);record('lobby',at);
+ let at=Date.now();code=await api.create(key);await snap();await api.hostSet(code,key,{params:{classroom_v2:true,extended_rounds:true,roster:{names},p:2,w:6,F:12,...dur,qa_tag:'classroom-v2-'+mode}});await snap();identities=await Promise.all(names.map((name,i)=>api.joinV2(code,i+1,i%2?3:4,crypto.randomUUID()+crypto.randomUUID())));await snap();assert.equal(s.teams.length,14);record('lobby',at);
  // Saved identity and private data endpoints are re-read like a refreshed phone.
- assert.equal((await api.join(code,names[0],1,4)).token,identities[0].token);
+ assert.equal((await api.joinV2(code,1,4,identities[0].token)).token,identities[0].token);
  at=Date.now();await patch({phase:'practice',shift:{}});await shift();record('practice',at);
  at=Date.now();await patch({phase:'trial',shift:{}});
  for(const L of [1,2,3,4]){const trialStart=Date.now();await shift(L);await reports('trial',L);console.log(JSON.stringify({trial:L,seconds:Math.round((Date.now()-trialStart)/100)/10}));}record('trials',at);
@@ -51,9 +50,10 @@ try{
  }
  at=Date.now();await patch({phase:'debrief',shift:{},reveal:2});
  for(const tm of s.teams){const l=C.ledger(tm,s);assert.equal(l.total,[0,1,2].reduce((sum,k)=>sum+l.periods[k].profit,0));}
- const final={mode,kind:'14 simulated API clients, real wall clock; not a human rehearsal',code,started_at:new Date(started).toISOString(),completed_at:new Date().toISOString(),durations:dur,steps,total_seconds:Math.round((Date.now()-started)/100)/10,snapshot:s};
+ record('final_validation_export',at);
+ const final={status:'PASS',expected_rejections:expectedRejections,mode,kind:'14 simulated API clients, real wall clock; not a human rehearsal',code,started_at:new Date(started).toISOString(),completed_at:new Date().toISOString(),durations:dur,steps,total_seconds:Math.round((Date.now()-started)/100)/10,snapshot:s};
  // Capability secrets stay in gitignored fixture only, never in report artifacts.
  fs.writeFileSync(new URL('.classroom_'+mode+'.json',import.meta.url),JSON.stringify({code,key,identities,snapshot:s},null,2));
- fs.mkdirSync(new URL('../../docs/qa/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('../../docs/qa/'+mode+'_timing.json',import.meta.url),JSON.stringify(final,null,2));record('final_validation_export',at);
+ fs.mkdirSync(new URL('../../docs/qa/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('../../docs/qa/'+mode+'_timing.json',import.meta.url),JSON.stringify(final,null,2));
  console.log('PASS live classroom v2 '+mode+' room '+code+' total '+final.total_seconds+'s');
 }catch(err){console.error(err);process.exitCode=1;}

@@ -29,6 +29,8 @@
     }
     return {
       kind: 'supabase',
+      joinV2: function(code,table,present,claim){return rpc('fl_join_v2',{p_code:code,p_table:table,p_present:present,p_claim:claim});},
+      hostRejoinV2: function(code,key,team,epoch){return rpc('fl_host_rejoin_v2',{p_code:code,p_key:key,p_team:team,p_epoch:epoch});},
       hostResetV2: function(code,key,scope,epoch) { return rpc('fl_host_reset_v2',{p_code:code,p_key:key,p_scope:scope,p_epoch:epoch}); },
       hostTeamV2: function(code,key,team,patch,del,epoch) { return rpc('fl_host_team_v2',{p_code:code,p_key:key,p_team:team,p_patch:patch||{},p_delete:!!del,p_epoch:epoch}); },
       decideV2: function (team,token,period,renew,L,epoch,seq) { return rpc('fl_decide_v2',{p_team:team,p_token:token,p_period:period,p_renew:renew,p_l:L,p_epoch:epoch,p_seq:seq}); },
@@ -230,7 +232,7 @@
           else if (scope === 'runs' || scope === 'all') {
             db.runs = db.runs.filter(function (r) { return ids.indexOf(r.team_id) < 0; });
             db.decisions = db.decisions.filter(function (d) { return ids.indexOf(d.team_id) < 0; });
-            var s = db.sessions[code]; s.flow_epoch=(s.flow_epoch||0)+1; s.phase = 'lobby'; s.reveal = 0; s.shift = {}; delete s.params.timing_locked;
+            var s = db.sessions[code]; s.phase = 'lobby'; s.reveal = 0; s.shift = {}; delete s.params.timing_locked;
             if (scope === 'all') db.teams = db.teams.filter(function (t) { return t.code !== code; });
           } else throw new Error('bad_scope');
           db.sessions[code].flow_epoch=(db.sessions[code].flow_epoch||0)+1; db.sessions[code].shift={}; delete db.sessions[code].params.market_published;
@@ -292,7 +294,10 @@
     api.hostResetV2=function(code,key,scope,epoch){return wrap(function(){var db=load();chkHost(db,code,key);checkEpoch(db.sessions[code],epoch);return localReset(code,key,scope);});};
     api.hostTeamV2=function(code,key,team,p,del,epoch){return wrap(function(){var db=load();chkHost(db,code,key);var ss=db.sessions[code];checkEpoch(ss,epoch);if(!db.teams.some(function(tm){return tm.id===team&&tm.code===code;}))throw new Error('wrong_session');if(!del&&Object.keys(p||{}).length&&ss.phase!=='lobby')throw new Error('locked_phase');if(p&&p.present!=null&&(!Number.isInteger(p.present)||p.present<0||p.present>4))throw new Error('bad_present');return localTeam(code,key,team,p,del);});};
     ['hostReset','hostTeam'].forEach(function(n){legacyGuard(n,false);});
-    var oldJoin=api.join;api.join=function(code,name,table,present){var s=sess(load(),code);if(s&&s.params.classroom_v2){var expected=s.params.roster.names[table-1];if(![3,4].includes(present))return err('bad_present');if(!expected||String(name).trim().toLowerCase()!==expected.toLowerCase())return err('bad_name');if(s.phase!=='lobby'&&!load().teams.some(function(t){return t.code===s.code&&t.table_no===table;}))return err('locked_phase');name=expected;}return oldJoin(code,name,table,present);};
+    var oldJoin=api.join;
+    api.join=function(code,name,table,present){var ss=sess(load(),code);if(ss&&ss.params.classroom_v2)return err('refresh_required');return oldJoin(code,name,table,present);};
+    api.joinV2=function(code,table,present,claim){return wrap(function(){var db=load(),ss=sess(db,code);if(!ss)throw new Error('no_session');if(!ss.params.classroom_v2)throw new Error('wrong_version');if(typeof claim!=='string'||claim.length<32||claim.length>128)throw new Error('bad_claim');if(!Number.isInteger(table)||table<1||!ss.params.roster.names[table-1])throw new Error('bad_name');if(![3,4].includes(present))throw new Error('bad_present');var tm=db.teams.find(function(t){return t.code===ss.code&&t.table_no===table;});if(tm){if(db.tokens[tm.id]!==claim)throw new Error('table_taken');return {team_id:tm.id,token:claim,code:ss.code};}if(ss.phase!=='lobby')throw new Error('locked_phase');return oldJoin(code,ss.params.roster.names[table-1],table,present).then(function(me){var d=load();d.tokens[me.team_id]=claim;save(d);me.token=claim;return me;});});};
+    api.hostRejoinV2=function(code,key,team,epoch){return wrap(function(){var db=load();chkHost(db,code,key);checkEpoch(db.sessions[code],epoch);if(!db.teams.some(function(t){return t.id===team&&t.code===code;}))throw new Error('wrong_session');return {team_id:team,token:db.tokens[team],code:code};});};
     var oldUpdate=api.updateTeam;api.updateTeam=function(team,token,present){var db=load(),tm=chkTeam(db,team,token),s=db.sessions[tm.code];if(s.params.classroom_v2&&(s.phase!=='lobby'||![3,4].includes(present)))return err('locked_phase');return oldUpdate(team,token,present);};
     var oldMine=api.myDecisions;api.myDecisions=function(team,token){return oldMine(team,token).then(function(ds){return ds.map(function(d){return Object.assign({},d,{L:d.complete===false?null:d.L});});});};
     var oldSet=api.hostSet;api.hostSet=function(code,key,p){return wrap(function(){

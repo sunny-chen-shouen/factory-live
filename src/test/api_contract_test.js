@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const sql = fs.readFileSync('sql/001_factory_live.sql', 'utf8');
+const sql = ['001_factory_live','003_extended_rounds','004_classroom_v2','005_factory_claims'].map(f=>fs.readFileSync('sql/'+f+'.sql','utf8')).join('\n');
 const calls = [];
 const context = { fetch: async (url, opts) => {
   const name = url.split('/').pop(), payload = JSON.parse(opts.body);
@@ -20,6 +20,14 @@ const api = context.FLApi.SupabaseApi({ url: 'https://test.invalid', key: 'test'
   await api.confirm('a', 't', 'trial', 2, true);
   await api.hostRun('TEST', 'key', 'a', 'trial', 2, 9);
   await api.hostDecide('TEST', 'key', 'a', 1, true, 2, null);
-  assert.equal(calls.length, 5);
-  console.log('PASS: all five RPC payloads match deployed-schema argument names');
+  await api.decideV2('a','t',0,true,2,1,1);
+  await api.reportSelf('a','t','trial',2,9,'shift',1,1);
+  await api.hostRunV2('TEST','key','a','trial',2,9,1);
+  await api.hostDecideV2('TEST','key','a',0,true,2,1);
+  await api.hostTeamV2('TEST','key','a',{},false,1);
+  await api.hostResetV2('TEST','key','runs',1);
+  await api.joinV2('TEST',1,3,'claim');
+  await api.hostRejoinV2('TEST','key','a',1);
+  assert.equal(calls.length, 13);
+  console.log('PASS: all thirteen RPC payloads match deployed-schema argument names');
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import {JSDOM} from 'jsdom';
 const dom=new JSDOM('<div id="app"></div>',{url:'https://test.invalid/#/',runScripts:'outside-only',pretendToBeVisual:true});const w=dom.window;w.scrollTo=()=>{};w.matchMedia=()=>({matches:true});
 for(const f of ['qrlib','calc','api','i18n','core','views_team','views_screen','views_host','classroom','fx','juice'])w.eval(fs.readFileSync('app/'+f+'.js','utf8'));
-const FL=w.FL,C=w.FLCalc,api=FL.api;let now=Date.now();w.Date.now=()=>now;FL.store.serverNow=()=>now;
+const FL=w.FL,C=w.FLCalc,api=FL.api;FL.boot=()=>{};let now=Date.now();w.Date.now=()=>now;FL.store.serverNow=()=>now;
 const code=await api.create('test-key');FL.host={code,key:'test-key'};FL.store.snap=await api.snapshot(code);FL.store.refresh=async()=>{FL.store.snap=await api.snapshot(code);};
 await api.hostSet(code,'test-key',{params:{classroom_v2:true,extended_rounds:true,roster:{names:C.defaultRoster(14)},practice_secs:30,trial_secs:30,secs:60}});await FL.store.refresh();
-const identities=[];for(let i=0;i<14;i++)identities.push(await api.join(code,C.defaultRoster(14)[i],i+1,i%2?3:4));await FL.store.refresh();FL.me=identities[0];FL.ls.set('fl_me',JSON.stringify(FL.me));
+const identities=[];for(let i=0;i<14;i++)identities.push(await api.join(code,C.defaultRoster(14)[i],i+1,i%2?3:4));await FL.store.refresh();
+// Changing attendance must preserve the selected table, not silently join table 1.
+FL.me=null;w.history.replaceState({},'','#/team/'+code);FL.render(true);await new Promise(r=>setTimeout(r,25));
+let joinTable=w.document.querySelector('#v_table');assert.ok(joinTable);joinTable.value='2';joinTable.dispatchEvent(new w.Event('change',{bubbles:true}));FL.acts.vpresent({dataset:{n:'3'}});assert.equal(w.document.querySelector('#v_table').value,'2');await FL.acts.vjoin();await new Promise(r=>setTimeout(r,25));assert.equal(FL.me.team_id,identities[1].team_id,'joins selected three-person factory');FL.store.stop();FL.store.snap=await api.snapshot(code);
+FL.me=identities[0];FL.ls.set('fl_me',JSON.stringify(FL.me));
 const patch=async(p)=>{await api.hostSet(code,'test-key',p);await FL.store.refresh();};
 const start=async(L)=>{await patch({shift:{phase:FL.snap().session.phase,id:'s'+FL.snap().session.flow_epoch,L,secs:C.shiftSeconds(FL.snap().session.params,FL.snap().session.phase)}});now=FL.snap().session.shift.ends_at+1;};
 await patch({phase:'practice',shift:{}});await start();await patch({phase:'trial',shift:{}});
@@ -32,6 +36,10 @@ for(const lang of ['en','zh']){FL.lang=lang;for(const phase of C.phasesFor(compl
 FL.store.snap=complete;const csv=FL.classroom.csv(complete);assert.ok(csv.includes('N/A'));assert.ok(!csv.includes('predict'));assert.ok(csv.includes('round_3_lease'));assert.equal(csv.split('\n').length,15);assert.ok(render('team').textContent.includes(FL.t('v_final')));
 // Saving state hydrates after asynchronous private decision fetch (refresh recovery).
 FL.store.snap.session.phase='decide2';FL.myDec=[];FL.me=identities[4];render('team');FL.myDec=await api.myDecisions(FL.me.team_id,FL.me.token);render('team');assert.equal(FL.classroom.currentSave(FL.snap()).renew,false);
+// A teacher-only recovery link restores the same factory without clearing scores.
+FL.store.snap=JSON.parse(JSON.stringify(complete));const recovery=await api.hostRejoinV2(code,'test-key',identities[3].team_id,FL.snap().session.flow_epoch);const beforeRecovery=FL.snap().runs.length;
+await assert.rejects(()=>api.joinV2(code,4,3,'x'.repeat(64)),/table_taken/);
+w.history.replaceState({},'','#/team/'+code+'/'+recovery.team_id+'/'+recovery.token);assert.equal(FL.tryRecovery({role:'team',code}),true);await new Promise(r=>setTimeout(r,25));assert.equal(FL.me.team_id,recovery.team_id);FL.store.snap=await api.snapshot(code);assert.equal(FL.snap().runs.length,beforeRecovery);
 // Reset fences delayed work in the local backend too.
-const ep=FL.snap().session.flow_epoch;await api.hostReset(code,'test-key','runs');await FL.store.refresh();await assert.rejects(()=>api.decideV2(FL.me.team_id,FL.me.token,2,true,1,ep,now*1000+100),/stale_phase/);
+const ep=FL.snap().session.flow_epoch;await api.hostReset(code,'test-key','runs');await FL.store.refresh();FL.store.listeners.forEach(fn=>fn(FL.snap()));assert.equal(FL.myDec.length,0,'reset clears cached private choices');await assert.rejects(()=>api.decideV2(FL.me.team_id,FL.me.token,2,true,1,ep,now*1000+100),/stale_phase/);
 w.close();console.log('PASS classroom UI:',screens,'bilingual role/phase screens; local full flow, autosave failure/retry/coalescing, 0/blank/correction, identity recovery, privacy, CSV and reset');
