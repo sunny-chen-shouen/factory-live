@@ -34,7 +34,7 @@
     return FL.api.create(key).then(function (code) {
       setHost(code, key);
       // New rooms start with an assigned class list (15 groups, simple English names); teachers can change it in the lobby.
-      return FL.api.hostSet(code, key, { params: { roster: { names: window.FLCalc.defaultRoster(15) }, extended_rounds: true, practice_secs: 30, trial_secs: 30, secs: 60 } }).then(function () { return FL.store.refresh && FL.store.refresh(); });
+      return FL.api.hostSet(code, key, { params: { roster: { names: window.FLCalc.defaultRoster(14) }, classroom_v2: true, extended_rounds: true, practice_secs: 30, trial_secs: 30, secs: 60 } }).then(function () { return FL.store.refresh && FL.store.refresh(); });
     }).catch(function (e) { FL.showError(e); });
   };
   FL.acts.hresume = function () {
@@ -328,7 +328,7 @@
   function teamsTab(snap) {
     var rows = snap.teams.map(function (tm) {
       var cells = '';
-      for (var L = 1; L <= 4; L++) cells += '<td>' + (L <= tm.present ? numInput(snap, tm, 'trial', L, snap.runs.filter(function (r) { return r.team_id === tm.id && r.kind === 'trial' && r.L === L; })[0]) : '') + '</td>';
+      for (var L = 1; L <= 4; L++) cells += '<td>' + (L <= tm.present ? numInput(snap, tm, 'trial', L, snap.runs.filter(function (r) { return r.team_id === tm.id && r.kind === 'trial' && r.L === L; })[0]) : (snap.session.params.classroom_v2?'N/A':'')) + '</td>';
       var prod = function (per) {
         var d = C.decisionOf(snap.decisions, tm.id, per); if (!d) return '<td>—</td>';
         if (!d.renew || d.L === 0) return '<td class="muted">' + (d.renew ? t('stop') : t('exit')) + '</td>';
@@ -347,7 +347,7 @@
   function toolsTab(snap) {
     var bots = FL.bots.list().length;
     return '<div class="card stack"><h3>' + t('bots_h') + '</h3><div class="small muted">' + t('bots_p') + '</div><div class="row wrap">' +
-      [4, 8, 12].map(function (n) { return '<button class="btn" data-act="hbots" data-n="' + n + '">+' + n + '</button>'; }).join('') +
+      [1, 4, 14].map(function (n) { return '<button class="btn" data-act="hbots" data-n="' + n + '">+' + n + '</button>'; }).join('') +
       '<button class="btn ghost" data-act="hbotsclear"' + (bots ? '' : ' disabled') + '>' + t('bots_clear', bots) + '</button></div></div>' +
       '<div class="card stack"><h3>' + t('export_h') + '</h3><button class="btn" data-act="hexport">' + t('export_csv') + '</button>' + (H.csv ? '<textarea readonly rows="6" onclick="this.select()">' + esc(H.csv) + '</textarea>' : '') + '</div>' +
       '<div class="card stack"><h3>' + t('reset_h') + '</h3><div class="small muted">' + t('reset_p') + '</div><div class="row wrap">' +
@@ -383,6 +383,7 @@
   FL.acts.hbots = function (el) {
     var snap = FL.snap(), n = +el.dataset.n, used = {}; snap.teams.forEach(function (x) { used[x.table_no] = 1; });
     var nameUsed = {}; snap.teams.forEach(function (x) { nameUsed[x.name] = 1; });
+    if(snap.session.params.classroom_v2)n=Math.min(n,Math.max(0,window.FLCalc.rosterOf(snap.session.params).length-snap.teams.length));
     var made = 0, tbl = 1, ni = 0, chain = Promise.resolve();
     for (var i = 0; i < n; i++) {
       (function () {
@@ -393,7 +394,7 @@
         if (roster && table <= roster.length) name = roster[table - 1];
         else { do { name = NAMES[ni % NAMES.length] + (ni >= NAMES.length ? ' ' + (Math.floor(ni / NAMES.length) + 1) : ''); ni++; } while (nameUsed[name]); }
         nameUsed[name] = 1;
-        var present = 2 + (hash(name) % 3);
+        var present = snap.session.params.classroom_v2 ? 3 + (hash(name) % 2) : 2 + (hash(name) % 3);
         chain = chain.then(function () { return FL.api.join(hc(), name, table, present).then(function (r) { bots.push({ team_id: r.team_id, token: r.token }); made++; }); });
       })();
     }
@@ -425,6 +426,7 @@
     var live = bots.filter(function (b) { return FL.team(snap, b.team_id); });
     if (!live.length) return;
     var sh = FL.shiftOf(snap), st = FL.shiftState(sh);
+    if(par.classroom_v2 && FL.classroomBots) { FL.classroomBots(snap,live,later,qEst,hash); return; }
 
     // 1. bots verify their neighbours once the shift is over
     if (sh && st.st === 'done' && (ph === 'trial' || /^run[012]$/.test(ph))) {
@@ -465,4 +467,5 @@
   FL.store.on(function () { botTick(); });
   FL.bots.reload = loadBots; FL.bots.tick = botTick;
   loadBots();
+  FL.hostParts={login:login,roster:rosterCard,params:paramForm,teams:teamsTab,tools:toolsTab,stats:classStats,recommend:recommendCard,pending:pendingCard,twice:twice};
 })();

@@ -93,7 +93,7 @@
   function decisionOf(decisions, teamId, period) {
     for (var i = 0; i < decisions.length; i++) {
       var d = decisions[i];
-      if (d.team_id === teamId && d.period === period) return d;
+      if (d.team_id === teamId && d.period === period && d.complete !== false) return d;
     }
     return null;
   }
@@ -293,8 +293,21 @@
     return { ok: false, err: 'roster_name' };
   }
 
+  function pendingV2(snap, allTrials) {
+    var ph=snap.session.phase,sh=snap.session.shift||{},per=phasePeriod(ph);
+    return snap.teams.filter(function(tm){
+      if(tm.present<1)return false;
+      if(/^decide/.test(ph))return !snap.locked.some(function(d){return d.team_id===tm.id&&d.period===per;});
+      if(ph==='trial'){
+        var ls=allTrials?[1,2,3,4]:sh.L?[sh.L]:[];
+        return ls.some(function(L){return L<=tm.present&&!snap.runs.some(function(r){return r.team_id===tm.id&&r.kind==='trial'&&r.L===L&&(r.status==='confirmed'||r.status==='host');});});
+      }
+      if(/^run/.test(ph)){var d=decisionOf(snap.decisions,tm.id,per);return !d||(d.renew&&d.L>0&&!snap.runs.some(function(r){return r.team_id===tm.id&&r.kind==='p'+per&&r.L===d.L&&(r.status==='confirmed'||r.status==='host');}));}
+      return false;
+    });
+  }
   var api = {
-    PHASES: PHASES, phasesFor: phasesFor, phasePeriod: phasePeriod, roundNumber: roundNumber, shiftSeconds: shiftSeconds, productionPoints: productionPoints, revealFor: revealFor, trialPoints: trialPoints, net: net, profit: profit,
+    pendingV2: pendingV2, PHASES: PHASES, phasesFor: phasesFor, phasePeriod: phasePeriod, roundNumber: roundNumber, shiftSeconds: shiftSeconds, productionPoints: productionPoints, revealFor: revealFor, trialPoints: trialPoints, net: net, profit: profit,
     planRows: planRows, bestPlan: bestPlan, trialSummary: trialSummary, decisionOf: decisionOf, runOf: runOf, ledger: ledger,
     isExitExample: isExitExample, featuredTeam: featuredTeam, comparisonRows: comparisonRows,
     classAggregates: classAggregates, verifierOf: verifierOf, verifies: verifies, recommend: recommend,

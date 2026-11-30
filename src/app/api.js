@@ -9,8 +9,10 @@
   function SupabaseApi(cfg) {
     var base = cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/';
     function rpc(name, args) {
+      var controller=typeof AbortController!=='undefined'?new AbortController():null;
+      var timeout=controller?setTimeout(function(){controller.abort();},30000):null;
       return fetch(base + name, {
-        method: 'POST',
+        method: 'POST', signal: controller?controller.signal:undefined,
         headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
         body: JSON.stringify(args || {})
       }).then(function (res) {
@@ -23,10 +25,16 @@
           }
           return data;
         });
-      });
+      }).finally(function(){if(timeout!=null)clearTimeout(timeout);});
     }
     return {
       kind: 'supabase',
+      hostResetV2: function(code,key,scope,epoch) { return rpc('fl_host_reset_v2',{p_code:code,p_key:key,p_scope:scope,p_epoch:epoch}); },
+      hostTeamV2: function(code,key,team,patch,del,epoch) { return rpc('fl_host_team_v2',{p_code:code,p_key:key,p_team:team,p_patch:patch||{},p_delete:!!del,p_epoch:epoch}); },
+      decideV2: function (team,token,period,renew,L,epoch,seq) { return rpc('fl_decide_v2',{p_team:team,p_token:token,p_period:period,p_renew:renew,p_l:L,p_epoch:epoch,p_seq:seq}); },
+      reportSelf: function (team,token,kind,L,q,shift,epoch,seq) { return rpc('fl_report_self_v2',{p_team:team,p_token:token,p_kind:kind,p_l:L,p_q:q,p_shift:String(shift),p_epoch:epoch,p_seq:seq}); },
+      hostRunV2: function(code,key,team,kind,L,q,epoch) { return rpc('fl_host_run_v2',{p_code:code,p_key:key,p_team:team,p_kind:kind,p_l:L,p_q:q,p_epoch:epoch}); },
+      hostDecideV2: function(code,key,team,period,renew,L,epoch) { return rpc('fl_host_decide_v2',{p_code:code,p_key:key,p_team:team,p_period:period,p_renew:renew,p_l:L,p_epoch:epoch}); },
       create: function (key) { return rpc('fl_create', { p_key: key }); },
       join: function (code, name, table, present) { return rpc('fl_join', { p_code: code, p_name: name, p_table: table, p_present: present }); },
       updateTeam: function (team, token, present) { return rpc('fl_update_team', { p_team: team, p_token: token, p_present: present }); },
@@ -69,7 +77,7 @@
       arr.push(row); return row;
     }
 
-    return {
+    var api = {
       kind: 'local',
       create: function (key) {
         return wrap(function () {
@@ -109,11 +117,11 @@
           var ids = teams.map(function (t) { return t.id; });
           return JSON.parse(JSON.stringify({
             now: now(),
-            session: { code: c, phase: s.phase, params: s.params, shift: s.shift, reveal: s.reveal, rev: s.rev },
+            session: { code: c, phase: s.phase, params: s.params, shift: s.shift, reveal: s.reveal, rev: s.rev, flow_epoch: s.flow_epoch || 0 },
             teams: teams.map(function (t) { return { id: t.id, name: t.name, table_no: t.table_no, present: t.present }; }),
             runs: db.runs.filter(function (r) { return ids.indexOf(r.team_id) >= 0; }),
-            locked: db.decisions.filter(function (d) { return ids.indexOf(d.team_id) >= 0; }).map(function (d) { return { team_id: d.team_id, period: d.period }; }),
-            decisions: db.decisions.filter(function (d) { return ids.indexOf(d.team_id) >= 0 && (d.period === 0 ? ['run0','ledger0','decide1','run1','ledger1','decide2','run2','ledger2','debrief'].indexOf(s.phase) >= 0 : d.period <= s.reveal); })
+            locked: db.decisions.filter(function (d) { return ids.indexOf(d.team_id) >= 0 && d.complete !== false; }).map(function (d) { return { team_id: d.team_id, period: d.period }; }),
+            decisions: db.decisions.filter(function (d) { return ids.indexOf(d.team_id) >= 0 && d.complete !== false && (d.period === 0 ? ['run0','ledger0','decide1','run1','ledger1','decide2','run2','ledger2','debrief'].indexOf(s.phase) >= 0 : d.period <= s.reveal); })
           }));
         });
       },
@@ -222,9 +230,10 @@
           else if (scope === 'runs' || scope === 'all') {
             db.runs = db.runs.filter(function (r) { return ids.indexOf(r.team_id) < 0; });
             db.decisions = db.decisions.filter(function (d) { return ids.indexOf(d.team_id) < 0; });
-            var s = db.sessions[code]; s.phase = 'lobby'; s.reveal = 0; s.shift = {}; delete s.params.timing_locked;
+            var s = db.sessions[code]; s.flow_epoch=(s.flow_epoch||0)+1; s.phase = 'lobby'; s.reveal = 0; s.shift = {}; delete s.params.timing_locked;
             if (scope === 'all') db.teams = db.teams.filter(function (t) { return t.code !== code; });
           } else throw new Error('bad_scope');
+          db.sessions[code].flow_epoch=(db.sessions[code].flow_epoch||0)+1; db.sessions[code].shift={}; delete db.sessions[code].params.market_published;
           bump(db, code); save(db);
         });
       },
@@ -233,6 +242,76 @@
         window.addEventListener('storage', function (e) { if (e.key === KEY) fn(); });
       }
     };
+    function checkEpoch(s,epoch) { if(epoch !== (s.flow_epoch||0)) throw new Error('stale_phase'); }
+    function legacyGuard(fn,teamArg) { var old=api[fn]; api[fn]=function(){ var db=load(),s=teamArg?db.sessions[chkTeam(db,arguments[0],arguments[1]).code]:db.sessions[arguments[0]]; if(s&&s.params.classroom_v2) return err('refresh_required'); return old.apply(api,arguments); }; }
+    ['submit','report','confirm'].forEach(function(n){legacyGuard(n,true);});
+    ['hostRun','hostDecide'].forEach(function(n){legacyGuard(n,false);});
+    api.decideV2=function(team,token,period,renew,L,epoch,seq){return wrap(function(){
+      var db=load(),tm=chkTeam(db,team,token),s=db.sessions[tm.code]; checkEpoch(s,epoch);
+      if(!s.params.classroom_v2) throw new Error('wrong_version');
+      if(![0,1,2].includes(period)||s.phase!=='decide'+period) throw new Error('not_deciding');
+      if(typeof renew!=='boolean') throw new Error('bad_decision');
+      if(period<2)renew=true; if(!renew)L=0;
+      if(tm.present<1 || L!=null&&(!Number.isInteger(L)||L<0||L>tm.present))throw new Error('bad_L');
+      if(!Number.isSafeInteger(seq)||seq<1)throw new Error('bad_sequence');
+      var d=db.decisions.find(function(d){return d.team_id===team&&d.period===period;});
+      if(d&&d.flow_epoch===epoch&&d.client_seq>=seq)return {accepted:false,seq:d.client_seq,complete:d.complete};
+      upsert(db.decisions,function(d){return d.team_id===team&&d.period===period;},{team_id:team,period:period,renew:renew,L:L==null?0:L,complete:L!=null,predict:null,client_seq:seq,flow_epoch:epoch});
+      bump(db,tm.code);save(db);return {accepted:true,seq:seq,complete:L!=null};
+    });};
+    api.reportSelf=function(team,token,kind,L,q,shift,epoch,seq){return wrap(function(){
+      var db=load(),tm=chkTeam(db,team,token),s=db.sessions[tm.code],sh=s.shift;checkEpoch(s,epoch);
+      if(!s.params.classroom_v2)throw new Error('wrong_version');
+      if(shift==null||String(sh.id)!==String(shift))throw new Error('stale_phase');
+      if(sh.phase!==s.phase||sh.ends_at==null||sh.paused_at!=null||sh.ends_at>now())throw new Error('shift_not_finished');
+      if(!Number.isInteger(q)||q<0||q>2147483647)throw new Error('bad_q');
+      if(!Number.isSafeInteger(seq)||seq<1)throw new Error('bad_sequence');
+      if(kind==='trial'){if(s.phase!=='trial')throw new Error('not_in_phase');if(L!==sh.L||L<1||L>tm.present)throw new Error('bad_L');}
+      else if(['p0','p1','p2'].includes(kind)){if(s.phase!=='run'+kind[1])throw new Error('not_in_phase');var d=db.decisions.find(function(d){return d.team_id===team&&d.period===+kind[1];});if(!d||!d.complete||!d.renew||d.L<1)throw new Error('not_producing');if(L!==d.L)throw new Error('bad_L');}else throw new Error('bad_kind');
+      var r=db.runs.find(function(r){return r.team_id===team&&r.kind===kind&&r.L===L;});
+      if(r&&r.shift_id===String(shift)&&r.client_seq>=seq)return {accepted:false,seq:r.client_seq,q:r.q};
+      upsert(db.runs,function(r){return r.team_id===team&&r.kind===kind&&r.L===L;},{team_id:team,kind:kind,L:L,q:q,status:'confirmed',reporter:team,shift_id:String(shift),flow_epoch:epoch,client_seq:seq});bump(db,tm.code);save(db);return {accepted:true,seq:seq,q:q};
+    });};
+    api.hostRunV2=function(code,key,team,kind,L,q,epoch){return wrap(function(){
+      var db=load();chkHost(db,code,key);var s=db.sessions[code];checkEpoch(s,epoch);
+      var tm=db.teams.find(function(t){return t.id===team&&t.code===code;});if(!tm)throw new Error('wrong_session');
+      if(kind==='trial'){if(!Number.isInteger(L)||L<1||L>tm.present)throw new Error('bad_L');}
+      else if(['p0','p1','p2'].includes(kind)){if(!db.decisions.some(function(d){return d.team_id===team&&d.period===+kind[1]&&d.complete&&d.renew&&d.L===L&&L>0;}))throw new Error('not_producing');}else throw new Error('bad_kind');
+      if(q!=null&&(!Number.isInteger(q)||q<0||q>2147483647))throw new Error('bad_q');
+      if(q==null)db.runs=db.runs.filter(function(r){return !(r.team_id===team&&r.kind===kind&&r.L===L);});
+      else upsert(db.runs,function(r){return r.team_id===team&&r.kind===kind&&r.L===L;},{team_id:team,kind:kind,L:L,q:q,status:'host',shift_id:String(s.shift.id||''),client_seq:now()*1000,flow_epoch:epoch});bump(db,code);save(db);
+    });};
+    api.hostDecideV2=function(code,key,team,period,renew,L,epoch){return wrap(function(){
+      var db=load();chkHost(db,code,key);var s=db.sessions[code];checkEpoch(s,epoch);var tm=db.teams.find(function(t){return t.id===team&&t.code===code;});if(!tm)throw new Error('wrong_session');
+      if(s.phase!=='decide'+period&&s.phase!=='run'+period)throw new Error('not_deciding');
+      if(typeof renew!=='boolean'||L==null)throw new Error('bad_decision');if(period<2)renew=true;if(!renew)L=0;if(!Number.isInteger(L)||L<0||L>tm.present)throw new Error('bad_L');
+      upsert(db.decisions,function(d){return d.team_id===team&&d.period===period;},{team_id:team,period:period,renew:renew,L:L,complete:true,predict:null,flow_epoch:epoch,client_seq:now()*1000});
+      db.runs=db.runs.filter(function(r){return !(r.team_id===team&&r.kind==='p'+period&&(r.L!==L||!renew));});bump(db,code);save(db);
+    });};
+    var localReset=api.hostReset,localTeam=api.hostTeam;
+    api.hostResetV2=function(code,key,scope,epoch){return wrap(function(){var db=load();chkHost(db,code,key);checkEpoch(db.sessions[code],epoch);return localReset(code,key,scope);});};
+    api.hostTeamV2=function(code,key,team,p,del,epoch){return wrap(function(){var db=load();chkHost(db,code,key);var ss=db.sessions[code];checkEpoch(ss,epoch);if(!db.teams.some(function(tm){return tm.id===team&&tm.code===code;}))throw new Error('wrong_session');if(!del&&Object.keys(p||{}).length&&ss.phase!=='lobby')throw new Error('locked_phase');if(p&&p.present!=null&&(!Number.isInteger(p.present)||p.present<0||p.present>4))throw new Error('bad_present');return localTeam(code,key,team,p,del);});};
+    ['hostReset','hostTeam'].forEach(function(n){legacyGuard(n,false);});
+    var oldJoin=api.join;api.join=function(code,name,table,present){var s=sess(load(),code);if(s&&s.params.classroom_v2){var expected=s.params.roster.names[table-1];if(![3,4].includes(present))return err('bad_present');if(!expected||String(name).trim().toLowerCase()!==expected.toLowerCase())return err('bad_name');if(s.phase!=='lobby'&&!load().teams.some(function(t){return t.code===s.code&&t.table_no===table;}))return err('locked_phase');name=expected;}return oldJoin(code,name,table,present);};
+    var oldUpdate=api.updateTeam;api.updateTeam=function(team,token,present){var db=load(),tm=chkTeam(db,team,token),s=db.sessions[tm.code];if(s.params.classroom_v2&&(s.phase!=='lobby'||![3,4].includes(present)))return err('locked_phase');return oldUpdate(team,token,present);};
+    var oldMine=api.myDecisions;api.myDecisions=function(team,token){return oldMine(team,token).then(function(ds){return ds.map(function(d){return Object.assign({},d,{L:d.complete===false?null:d.L});});});};
+    var oldSet=api.hostSet;api.hostSet=function(code,key,p){return wrap(function(){
+      var db=load();chkHost(db,code,key);var s=db.sessions[code],v2=s.params.classroom_v2,ph=s.phase,nxt=p.phase||ph,sh=p.shift,epoch=s.flow_epoch||0;
+      // Validate every parameter before deleting any local result (SQL is transactional).
+      if(p.params){Object.keys(p.params).forEach(function(k){if(s.params.timing_locked&&['secs','trial_secs','practice_secs','extended_rounds'].indexOf(k)>=0&&p.params[k]!==s.params[k])throw new Error('timing_locked');if(/^(secs|trial_secs|practice_secs)$/.test(k)&&(!Number.isInteger(p.params[k])||p.params[k]<1||p.params[k]>120))throw new Error('bad_duration');if(['p','w','F'].includes(k)&&(typeof p.params[k]!=='number'||!Number.isFinite(p.params[k])||p.params[k]<0||p.params[k]>100000))throw new Error('bad_market');});}
+
+      if(v2&&Object.keys(p).length){checkEpoch(s,p._epoch);
+        if(p.params&&p.params.classroom_v2===false)throw new Error('wrong_version');
+        if(p.params&&['p','w','F'].some(function(k){return p.params[k]!=null&&p.params[k]!==s.params[k];})&&(!['lobby','practice','trial','market'].includes(ph)||db.decisions.some(function(d){return db.teams.some(function(t){return t.id===d.team_id&&t.code===code;});})))throw new Error('market_locked');
+        var sn={session:s,teams:db.teams.filter(function(t){return t.code===code;}),runs:db.runs,decisions:db.decisions,locked:db.decisions.filter(function(d){return d.complete!==false;})};
+        if(nxt!==ph){var phases=window.FLCalc.phasesFor(s.params);if(!phases.includes(nxt))throw new Error('bad_phase');if(!p._force){if(phases.indexOf(nxt)!==phases.indexOf(ph)+1)throw new Error('unsafe_navigation');if(window.FLCalc.pendingV2(sn,ph==='trial').length)throw new Error('teams_pending');if((['practice','trial'].includes(ph)||/^run/.test(ph))&&(!s.shift.id||s.shift.paused_at!=null||s.shift.ends_at>now()))throw new Error('shift_not_finished');}if(ph==='market'&&!(p.params&&p.params.market_published||s.params.market_published))throw new Error('publish_first');}
+        if(sh&&sh.id!=null){if(sh.phase!==nxt)throw new Error('bad_shift');if(String(sh.id)!==String(s.shift.id)){if(s.shift.id!=null&&!p._force&&(s.shift.ends_at>now()||s.shift.paused_at!=null||window.FLCalc.pendingV2(sn).length||ph==='trial'&&sh.L===s.shift.L))throw new Error('unsafe_restart');sh.starts_at=now()+4000;sh.ends_at=sh.starts_at+window.FLCalc.shiftSeconds(s.params,nxt)*1000;
+          db.runs=db.runs.filter(function(r){return !(db.teams.some(function(t){return t.id===r.team_id&&t.code===code;})&&(nxt==='trial'?r.kind==='trial'&&r.L===sh.L:r.kind==='p'+nxt.slice(-1)));});save(db);
+        }}else if(sh&&!p.phase&&s.shift.id){if(!p._force)throw new Error('unsafe_restart');db.runs=db.runs.filter(function(r){return !(db.teams.some(function(t){return t.id===r.team_id&&t.code===code;})&&(ph==='trial'?r.kind==='trial'&&r.L===s.shift.L:r.kind==='p'+ph.slice(-1)));});save(db);}
+      }
+      return oldSet(code,key,p).then(function(v){if(p.phase!=null||p.shift){var d=load();d.sessions[code].flow_epoch=epoch+1;save(d);}return v;});
+    }).then(function(v){return v;});};
+    return api;
   }
 
   /* ---------------------------------------------------------------- Store: polling + clock offset */
