@@ -521,5 +521,6 @@ window.FL.dict = (function () {
   a('round_n','第{0}輪','Round {0}');
   a('round_count','已結帳{0}/{1}家；虧損但生產{2}家','Settled {0}/{1}; producing at a loss: {2}');
   a('renew_exit_count','續租{0}、退出{1}、未交{2}','Renew {0}, exit {1}, missing {2}');
+  a('v_paused','暫停中','Paused');
   return D;
 })();

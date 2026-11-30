@@ -8,3 +8,6 @@ A classroom production and firm-decision game.
 
 Maintained source, build instructions and tests: [src/README.md](src/README.md).
 Root index.html is the generated production build used by GitHub Pages.
+
+Operator guide: [SOP and bilingual scripts](docs/CLASSROOM_SOP_ZH.md).
+Acceptance: [delivery report](docs/CLASSROOM_REPORT_ZH.md) and [technical QA](docs/QA_ACCEPTANCE.md).

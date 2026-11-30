@@ -1,6 +1,6 @@
 # Classroom v2 acceptance evidence
 
-This document distinguishes expected rejection tests from application failures. The production homepage is still the stable version; `classroom-qa.html` is an isolated acceptance page used to finish browser QA before replacing the homepage.
+This document distinguishes expected rejection tests from application failures. The isolated `classroom-qa.html` was used to finish browser acceptance before the production homepage release. The homepage release uses the same accepted v2.4 build.
 
 ## Passing automated checks
 
@@ -41,4 +41,4 @@ The first attempts did encounter network timeouts with a 10-second client timeou
 
 ## Deployment boundary
 
-The stable `index.html` has not been changed by acceptance-page commits. Any next acceptance-page update must modify only `classroom-qa.html` and retain the stable homepage blob. It is required to complete the browser checks listed above. The final homepage deployment remains conditional on those checks passing.
+Browser acceptance and all automated checks passed before the production homepage release. The stable frontend is preserved on pre-classroom-20261201 (b009c6a0516444c19c4a4d25994e3de0f41c1840). Source, generated HTML and docs are committed together. Deployment workflow and official-URL smoke results are recorded in the delivery message. No classroom or historical records were deleted.

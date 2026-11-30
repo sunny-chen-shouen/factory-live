@@ -16,6 +16,7 @@
 
   FL.boot = function () {
     var r = FL.route();
+    if(FL.tryRecovery && FL.tryRecovery(r))return;
     FL.store.stop(); FL.store.snap = null; FL.store.code = null;
     if (r.role === 'team') {
       if (FL.me && r.code && FL.me.code !== r.code) { FL.me = null; FL.ls.del('fl_me'); }

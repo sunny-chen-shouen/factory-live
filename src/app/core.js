@@ -149,6 +149,7 @@
   };
   FL.shiftState = function (s) {
     if (!s) return { st: 'idle', n: '', left: 0 };
+    if(s.paused_at!=null)return {st:'paused',n:Math.ceil(s.run_left/1000),left:Math.ceil(s.run_left/1000)};
     var now = FL.store.serverNow();
     if (now < s.starts_at) return { st: 'pre', n: Math.ceil((s.starts_at - now) / 1000), left: s.secs };
     if (now < s.ends_at) return { st: 'run', n: Math.ceil((s.ends_at - now) / 1000), left: Math.ceil((s.ends_at - now) / 1000) };
@@ -166,10 +167,10 @@
     var stage = FL.$('.shift-stage');
     if (stage) { stage.classList.toggle('is-running', st.st === 'run'); stage.classList.toggle('is-final', st.st === 'run' && st.n <= 3); }
     FL.$$('[data-cd]').forEach(function (box) {
-      box.className = box.className.replace(/\b(idle|pre|run|done)\b/, st.st);
+      box.className = box.className.replace(/\b(idle|pre|run|done|paused)\b/, st.st);
       var n = box.firstChild, l = box.lastChild;
-      var txt = st.st === 'idle' ? FL.t(box.closest('.shift-stage') ? 'waiting_teacher' : 'cd_idle') : st.st === 'pre' ? String(st.n) : st.st === 'run' ? String(st.n) : FL.t('cd_done');
-      var lab = st.st === 'pre' ? FL.t('cd_pre') : st.st === 'run' ? FL.t('cd_run') : st.st === 'done' ? FL.t('cd_done_l') : '';
+      var txt = st.st === 'paused' ? String(st.n) : st.st === 'idle' ? FL.t(box.closest('.shift-stage') ? 'waiting_teacher' : 'cd_idle') : st.st === 'pre' ? String(st.n) : st.st === 'run' ? String(st.n) : FL.t('cd_done');
+      var lab = st.st === 'paused' ? FL.t('v_paused') : st.st === 'pre' ? FL.t('cd_pre') : st.st === 'run' ? FL.t('cd_run') : st.st === 'done' ? FL.t('cd_done_l') : '';
       if (n.textContent !== txt) n.textContent = txt;
       if (l.textContent !== lab) l.textContent = lab;
     });
@@ -229,14 +230,19 @@
     var typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && FL.$('#app') && FL.$('#app').contains(ae);
     var r = FL.route();
     var view = FL.views && FL.views[r.role] || FL.views.home;
-    if (typing && !force) {
+    var ctx=FL.snap()?FL.snap().session.code+':'+FL.snap().session.phase+':'+(FL.snap().session.flow_epoch||0):'';
+    if (typing && !force && FL._renderContext===ctx) {
       if (view.update) view.update(r);
       clearTimeout(pending); pending = setTimeout(function () { FL.render(false); }, 900); return;
     }
+    // Preserve panels the teacher/student opened while the same stage refreshes.
+    var openPanels = FL._renderContext===ctx ? FL.$$('details[open]').map(function(d){var summary=d.querySelector('summary');return summary?summary.textContent:'';}) : [];
+    FL._renderContext=ctx;
     document.body.className = r.role === 'screen' ? 'screen' : '';
     var app = FL.$('#app');
     var y = window.scrollY;
     app.innerHTML = view(r);
+    FL.$$('details',app).forEach(function(d){var summary=d.querySelector('summary');if(summary&&openPanels.indexOf(summary.textContent)>=0)d.open=true;});
     if (view.after) view.after(r);
     window.scrollTo(0, y);
     FL.tick();

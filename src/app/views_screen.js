@@ -253,6 +253,7 @@
   FL.views.screen.after = function () {
     if (flip.armed) { var armed = flip; setTimeout(function () { armed.armed = false; FL.$$('.tile.flip.pre').forEach(function (n, i) { setTimeout(function () { n.classList.remove('pre'); }, 120 * i); }); }, 700); }
   };
+  FL.screenParts={head:head,lobby:lobbyScreen,chart:trialChart};
   FL.acts.screengo = function () { var c = FL.$('#sc_code').value.toUpperCase().trim(); if (c.length === 4) { FL.go('#/screen/' + c); FL.boot(); } };
   FL.acts.sound = function () { FL.enableSound(); };
 })();
