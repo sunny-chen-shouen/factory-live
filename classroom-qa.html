@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="2026-12-01-classroom-v2">
+<meta name="application-version" content="2026-12-01-classroom-v2.1">
 <title>Factory LIVE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -1060,7 +1060,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           else if (scope === 'runs' || scope === 'all') {
             db.runs = db.runs.filter(function (r) { return ids.indexOf(r.team_id) < 0; });
             db.decisions = db.decisions.filter(function (d) { return ids.indexOf(d.team_id) < 0; });
-            var s = db.sessions[code]; s.flow_epoch=(s.flow_epoch||0)+1; s.phase = 'lobby'; s.reveal = 0; s.shift = {}; delete s.params.timing_locked;
+            var s = db.sessions[code]; s.phase = 'lobby'; s.reveal = 0; s.shift = {}; delete s.params.timing_locked;
             if (scope === 'all') db.teams = db.teams.filter(function (t) { return t.code !== code; });
           } else throw new Error('bad_scope');
           db.sessions[code].flow_epoch=(db.sessions[code].flow_epoch||0)+1; db.sessions[code].shift={}; delete db.sessions[code].params.market_published;
@@ -3013,7 +3013,7 @@ window.FL.dict = (function () {
         var kind = 'p' + per;
         return '<td>' + d.L + '→ ' + numInput(snap, tm, kind, d.L, snap.runs.filter(function (r) { return r.team_id === tm.id && r.kind === kind; })[0]) + '</td>';
       };
-      return '<tr><td>' + tm.table_no + '</td><td><b>' + esc(tm.name) + '</b></td><td><input class="inl" type="number" min="0" max="4" value="' + tm.present + '" data-change="hk" data-team="' + tm.id + '" style="width:60px"></td>' + cells + (snap.session.params.extended_rounds ? prod(0) : '') + prod(1) + prod(2) +
+      return '<tr><td>' + tm.table_no + '</td><td><b>' + esc(tm.name) + '</b></td><td><input class="inl" type="number" min="0" max="4" value="' + tm.present + '" data-change="hk" data-team="' + tm.id + '" style="width:60px"' + (snap.session.params.classroom_v2 && snap.session.phase !== 'lobby' ? ' disabled' : '') + '></td>' + cells + (snap.session.params.extended_rounds ? prod(0) : '') + prod(1) + prod(2) +
         '<td><button class="btn sm ghost" data-act="hdel" data-team="' + tm.id + '">' + t('del') + '</button></td></tr>';
     }).join('');
     var summary = C.trialSummary(snap.runs, FL.active(snap)), stats = '';
@@ -3154,6 +3154,8 @@ window.FL.dict = (function () {
   'use strict';
   var FL=window.FL,C=window.FLCalc,t=FL.t,e=FL.esc,sg=FL.sg;
   function a(k,zh,en){FL.dict['v_'+k]={zh:zh,en:en};}
+  a('checkin_progress','已報到 {0} / {1}','Checked in {0} / {1}');
+  a('host_ready','確認各桌狀態後，再開始下一步。','Check the factories, then start the next step.');
   a('wait','等待主持者','Wait for the host');
   a('one_phone','每家工廠用一支手機報到。','One phone per factory.');
   a('choose_table','選擇你們的桌號','Choose your table');
@@ -3276,6 +3278,8 @@ window.FL.dict = (function () {
   var seq=0,save=null;
   function nextSeq(){var known=(FL.myDec||[]).reduce(function(m,d){return Math.max(m,d.client_seq||0);},0);seq=Math.max(seq+1,Math.floor(FL.store.serverNow())*1000,known+1);return seq;}
   function context(s){return s.session.code+':'+(FL.me?FL.me.team_id:'')+':'+s.session.phase+':'+epoch(s);}
+  // A reset returns to check-in. Clear private cached decisions before a new run.
+  FL.store.on(function(s){if(v2(s)&&s.session.phase==='lobby'){FL.myDec=[];save=null;}});
   function currentSave(s){var key=context(s);if(!save||save.key!==key){var per=C.phasePeriod(s.session.phase),d=(FL.myDec||[]).find(function(d){return d.period===per;});save={key:key,per:per,renew:d?d.renew:null,L:d?d.L:null,status:d?'saved':'empty',busy:false,next:null,error:null};}var d2=(FL.myDec||[]).find(function(d){return d.period===save.per;});if(save.status==='empty'&&d2){save.renew=d2.renew;save.L=d2.L;save.status='saved';}return save;}
   function saveStatus(x){return '<div class="v-save '+(x.status==='error'?'failed':'')+'" role="status" aria-live="polite">'+t(x.status==='saving'?'v_saving':x.status==='saved'?'v_saved':x.status==='error'?'v_failed':'v_select')+(x.status==='error'?' <button class="btn sm" data-act="vretry">'+t('v_retry')+'</button>':'')+'</div>';}
   function pump(x){if(x.busy||!x.next)return;var s=FL.snap();if(!s||context(s)!==x.key)return;var job=x.next;x.next=null;x.busy=true;x.status='saving';FL.render(true);
@@ -3318,14 +3322,15 @@ window.FL.dict = (function () {
   FL.acts.vattendance=function(el){return FL.run(FL.api.updateTeam(FL.me.team_id,FL.me.token,+el.dataset.n),t('toast_saved'));};
   FL.acts.vreconnect=function(){return FL.store.refresh().then(function(){FL.refreshMine();FL.render(true);});};
   FL.acts.vchange=function(el){if(!FL.hostParts.twice(el,t('v_change_note')))return;save=null;FL.acts.leave();};
-  var joinSnap=null,joinBusy=false,joinCode='',joinPresent=4;
+  var joinSnap=null,joinBusy=false,joinCode='',joinPresent=4,joinTable=1;
   function lookup(code){code=String(code||'').trim().toUpperCase();if(code.length!==4||joinBusy||code===joinCode&&joinSnap)return;joinBusy=true;joinCode=code;return FL.api.snapshot(code).then(function(s){if(joinCode===code)joinSnap=s;}).catch(function(err){FL.showError(err);}).finally(function(){joinBusy=false;FL.render(true);});}
   FL.changes.vcode=function(el){joinSnap=null;return lookup(el.value);};
   FL.acts.vlookup=function(){joinSnap=null;return lookup(FL.$('#v_code').value);};
-  FL.acts.vpresent=function(el){joinPresent=+el.dataset.n;FL.render(true);};
+  FL.changes.vtable=function(el){joinTable=+el.value;};
+  FL.acts.vpresent=function(el){var selected=FL.$('#v_table');if(selected)joinTable=+selected.value;joinPresent=+el.dataset.n;FL.render(true);};
   FL.acts.vjoin=function(){var s=joinSnap,table=+FL.$('#v_table').value,nm=s.session.params.roster.names[table-1];return FL.api.join(s.session.code,nm,table,joinPresent).then(function(me){FL.me=me;FL.ls.set('fl_me',JSON.stringify(me));FL.ls.set('fl_lastcode',me.code);FL.go('#/team/'+me.code);FL.boot();}).catch(FL.showError);};
   function join(r){var code=r.code||joinCode||FL.ls.get('fl_lastcode')||'';if(code.length===4&&!joinBusy&&joinCode!==code)setTimeout(function(){lookup(code);},0);var s=joinSnap&&joinSnap.session.code===code?joinSnap:null;
-    return '<div class="app v-team">'+bar(null)+'<section class="card stack"><h1>'+t('join_title')+'</h1><p class="small muted">'+t('v_one_phone')+'</p><label class="field"><span>'+t('room_code')+'</span><input id="v_code" type="text" maxlength="4" autocapitalize="characters" value="'+e(code)+'" data-change="vcode"></label>'+(s&&v2(s)?'<label class="field"><span>'+t('v_choose_table')+'</span><select id="v_table">'+s.session.params.roster.names.map(function(n,i){return '<option value="'+(i+1)+'">'+t('table_n',i+1)+' · '+e(n)+'</option>';}).join('')+'</select></label><div><b>'+t('v_available')+'</b><div class="seg c2 v-present">'+[3,4].map(function(n){return '<button class="btn '+(joinPresent===n?'on acc':'')+'" data-act="vpresent" data-n="'+n+'">'+n+'</button>';}).join('')+'</div></div><button class="btn primary block" data-act="vjoin">'+t('join_btn')+'</button>':'<button class="btn primary block" data-act="vlookup">'+(joinBusy?t('loading'):t('v_lookup'))+'</button>'+(s?'<p>'+t('err_no_session')+'</p>':''))+'</section></div>';
+    return '<div class="app v-team">'+bar(null)+'<section class="card stack"><h1>'+t('join_title')+'</h1><p class="small muted">'+t('v_one_phone')+'</p><label class="field"><span>'+t('room_code')+'</span><input id="v_code" type="text" maxlength="4" autocapitalize="characters" value="'+e(code)+'" data-change="vcode"></label>'+(s&&v2(s)?'<label class="field"><span>'+t('v_choose_table')+'</span><select id="v_table" data-change="vtable">'+s.session.params.roster.names.map(function(n,i){return '<option value="'+(i+1)+'"'+(joinTable===i+1?' selected':'')+'>'+t('table_n',i+1)+' · '+e(n)+'</option>';}).join('')+'</select></label><div><b>'+t('v_available')+'</b><div class="seg c2 v-present">'+[3,4].map(function(n){return '<button class="btn '+(joinPresent===n?'on acc':'')+'" data-act="vpresent" data-n="'+n+'">'+n+'</button>';}).join('')+'</div></div><button class="btn primary block" data-act="vjoin">'+t('join_btn')+'</button>':'<button class="btn primary block" data-act="vlookup">'+(joinBusy?t('loading'):t('v_lookup'))+'</button>'+(s?'<p>'+t('err_no_session')+'</p>':''))+'</section></div>';
   }
   var oldTeam=FL.views.team;
   FL.views.team=function(r){var s=FL.snap();if(!FL.me){if(joinSnap&&!v2(joinSnap))return oldTeam(r);return join(r);}if(!s)return '<div class="app">'+bar(null)+'<div class="card">'+t('loading')+'</div>'+recovery()+'</div>';if(!v2(s))return oldTeam(r);var tm=my(s);if(!tm)return '<div class="app">'+bar(s)+'<div class="card">'+t('team_gone')+'</div>'+recovery()+'</div>';
@@ -3351,7 +3356,7 @@ window.FL.dict = (function () {
   api.hostTeam=function(code,key,team,p,del){var s=FL.snap();return v2(s)&&s.session.code===code?api.hostTeamV2(code,key,team,p,del,epoch(s)):oldTeamEdit(code,key,team,p,del);};
   function patch(p){return FL.run(api.hostSet(FL.host.code,FL.host.key,p));}
   function eligible(s){var sh=s.session.shift||{},ph=s.session.phase,per=C.phasePeriod(ph);if(ph==='trial')return FL.active(s).filter(function(tm){return sh.L&&tm.present>=sh.L;});if(/^run/.test(ph))return FL.active(s).filter(function(tm){var d=C.decisionOf(s.decisions,tm.id,per);return !d||d.renew&&d.L>0;});return /^decide/.test(ph)?FL.active(s):[];}
-  function progress(s){var n=eligible(s).length,p=C.pendingV2(s).length;return n?t('v_progress',Math.max(0,n-p),n):t('v_no_input');}
+  function progress(s){if(s.session.phase==='lobby')return t('v_checkin_progress',FL.active(s).length,(C.rosterOf(s.session.params)||[]).length);var n=eligible(s).length,p=C.pendingV2(s).length;return n?t('v_progress',Math.max(0,n-p),n):t('v_no_input');}
   function canNext(s){var ph=s.session.phase,st=FL.shiftState(FL.shiftOf(s));return C.pendingV2(s,ph==='trial').length===0&&(!(['practice','trial'].includes(ph)||/^run/.test(ph))||st.st==='done');}
   function nxtPhase(s){var ps=C.phasesFor(s.session.params);return ps[ps.indexOf(s.session.phase)+1];}
   function advance(force){var s=FL.snap(),nxt=nxtPhase(s);if(!nxt)return;var p={phase:nxt,reveal:C.revealFor(nxt),shift:{},_force:!!force};if(s.session.phase==='market')p.params={market_published:true};return patch(p);}
@@ -3366,7 +3371,7 @@ window.FL.dict = (function () {
     if(isShift&&!sh)btn='<button class="btn primary" data-act="vstart" data-lv="1">'+(ph==='trial'?t('v_start_trial',1,C.shiftSeconds(s.session.params,ph)):t('v_start',C.shiftSeconds(s.session.params,ph)))+'</button>';
     else if(ph==='trial'&&sh.L<4)btn='<button class="btn primary" data-act="vstart" data-lv="'+(sh.L+1)+'"'+(st.st==='done'&&!p.length?'':' disabled')+'>'+t('v_start_trial',sh.L+1,C.shiftSeconds(s.session.params,ph))+'</button>';
     else if(next)btn='<button class="btn primary" data-act="vnext"'+(canNext(s)?'':' disabled')+'>'+(ph==='market'?t('v_publish'):t('v_next',t('ph_'+next)))+'</button>';
-    return '<section class="v-command card"><div class="v-command-label"><span class="v-eyebrow">'+t('h_console')+' · '+t('ph_'+ph)+'</span><h2>'+progress(s)+'</h2><div class="small muted" data-v-pending>'+ (p.length?t('waiting_for')+' '+p.map(function(tm){return e(tm.name);}).join(', '):isShift&&st.st==='run'?t('v_running'):p.length===0&&eligible(s).length?t('v_all_done'):t('v_wait'))+'</div></div><div class="v-command-actions">'+btn+(ph==='debrief'?'<button class="btn primary" data-act="hexport">'+t('export_csv')+'</button>':'')+'</div></section>';
+    return '<section class="v-command card"><div class="v-command-label"><span class="v-eyebrow">'+t('h_console')+' · '+t('ph_'+ph)+'</span><h2>'+progress(s)+'</h2><div class="small muted" data-v-pending>'+ (p.length?t('waiting_for')+' '+p.map(function(tm){return e(tm.name);}).join(', '):isShift&&st.st==='run'?t('v_running'):p.length===0&&eligible(s).length?t('v_all_done'):t('v_host_ready'))+'</div></div><div class="v-command-actions">'+btn+(ph==='debrief'?'<button class="btn primary" data-act="hexport">'+t('export_csv')+'</button>':'')+'</div></section>';
   }
   function stats(s){var act=FL.active(s),rs=act.map(function(tm){return {tm:tm,l:C.ledger(tm,s)};}),renew=rs.filter(function(r){return r.l.periods[2].decided&&r.l.periods[2].renew;}).length,exit=rs.filter(function(r){return r.l.periods[2].decided&&!r.l.periods[2].renew;}).length;
     return '<section class="card v-stats"><h2>'+t('v_stats')+'</h2>'+[0,1].map(function(k){return '<p class="small">'+t('v_loss',k+1,rs.filter(function(r){var p=r.l.periods[k];return p.complete&&p.L>0&&p.profit<0;}).length)+'</p>';}).join('')+'<p class="small">'+t('v_counts',renew,exit,act.length-renew-exit)+'</p><p class="small">'+t('v_incomplete',rs.filter(function(r){return r.l.total==null;}).length)+'</p>'+params(s)+ranking(s,true)+'</section>';
@@ -3389,6 +3394,8 @@ window.FL.dict = (function () {
   FL.views.host.update=function(r){if(!v2(FL.snap())){if(oldHost.update)oldHost.update(r);return;}var box=FL.$('.v-command');if(box){var d=document.createElement('div');d.innerHTML=command(FL.snap());box.replaceWith(d.firstChild);}};
 
   var oldBotsClear=FL.acts.hbotsclear;FL.acts.hbotsclear=function(el){if(v2(FL.snap())&&!FL.hostParts.twice(el,t('sure')))return;return oldBotsClear(el);};
+  FL.dict.roster_screen_tip={zh:'找到你們的桌號，在手機選擇同一間工廠。',en:'Find your table, then choose the matching factory on your phone.'};
+  FL.dict.roster_note={zh:'學生依桌號選取工廠名稱，再填實到人數。已報到的名稱會保留。',en:'Students choose their table and factory, then enter attendance. Checked-in names stay fixed.'};
   FL.dict.bots_p={zh:'加入會自行決策及回報的模擬工廠，僅供彩排。',en:'Add simulated factories that decide and report their own output, for rehearsal only.'};
   FL.dict.teams_note={zh:'離開欄位後儲存，請確認已儲存提示。試產欄是原始產量；不適用顯示 N/A。',en:'Edits save on blur; check the saved message. Trial columns are raw outputs; unavailable trials show N/A.'};
   // CSV is intentionally about observed data. A missing cell is explicit; N/A
