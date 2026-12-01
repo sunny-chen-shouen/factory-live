@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="2026-12-01-classroom-v2.4.3">
+<meta name="application-version" content="2026-12-01-classroom-v2.4.4">
 <title>Factory LIVE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -3183,10 +3183,10 @@ window.FL.dict = (function () {
   a('joined','已加入，不需再次報到。','You are checked in. No need to join again.');
   a('available','實際出席人數','Students present');
   a('rules','生產規則','Production rules');
-  a('rule_chain','每班做出一條完整相連的橡皮筋鏈。串法和分工由各組自行決定，可以分段做再合併。','Each shift, build one connected chain of rubber bands. Your team decides how to link and share the work; you may make pieces and join them.');
+  a('rule_chain','每班只有一條鏈。第一條橡皮筋就是起始環，新的橡皮筋只能接在鏈的尾端；不可另做小段再接上。','One chain per shift. Your first band is the starting ring; add each new band to the end of that chain. No separate pieces.');
   a('rule_workers','只有被雇用的工人可以碰橡皮筋、遞送或加工；其他人不可協助。','Only hired workers may touch, pass or link rubber bands. Others must not help.');
-  a('rule_bell','鈴響立即放手。只計一條完整相連的鏈：產量＝鏈上的橡皮筋數 − 1（第一條不計）。','Hands off at the bell. Only one connected chain counts: output = bands in the chain − 1 (the first band does not count).');
-  a('rule_invalid','沒有接進這條鏈、斷裂、鬆脫或未完成的橡皮筋不計分；若有好幾段，只算最長的一段。','Bands that are broken, loose, unfinished or not in the chain do not count. If you have several pieces, only the longest counts.');
+  a('rule_bell','鈴響立即放手。數仍完整連在鏈上的橡皮筋：產量＝鏈上的橡皮筋數 − 1（第一條不計）。','Hands off at the bell. Count the bands still fully linked: output (rings) = bands in the chain − 1. The first band does not count.');
+  a('rule_invalid','斷裂、鬆脫、未完成或沒有接在鏈上的橡皮筋不計分。','Broken, loose, unfinished or unlinked bands do not count.');
   a('rule_count','本組自行計數，在巡場 TA 監督下送出產量；TA 有最終裁定權。','Count your own output and submit it under TA supervision. The TA makes the final ruling.');
   a('rule_clear','每班結束收走成品，下一班從一條新的橡皮筋重新開始。','Clear finished chains after each shift. Start the next shift with a fresh band.');
   a('rule_money','每輪利潤＝營收 − 當輪工資 − 當輪租金。','Profit each round = revenue − wages − rent.');
