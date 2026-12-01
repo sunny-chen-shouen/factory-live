@@ -18,7 +18,7 @@
   a('rules','生產規則','Production rules');
   a('rule_chain','每班只有一條鏈，從提供的起始環開始。依序串接新增橡皮筋；起始環不計分。','One chain per shift. Start with the provided ring and link new rubber bands in sequence. The starting ring does not count.');
   a('rule_workers','只有被雇用的工人可以碰橡皮筋、遞送或加工；其他人不可協助。','Only hired workers may touch, pass or link rubber bands. Others must not help.');
-  a('rule_bell','鈴響立即放手。輕提起始環，只計仍完整連接的新增橡皮筋，每條為一單位產出。','Hands off at the bell. Lift the starting ring; each new rubber band still fully attached counts as one unit.');
+  a('rule_bell','鈴響立即放手。輕提起始環，只計仍完整連接的新增橡皮筋，每條為一單位產出：產量＝整條鏈的橡皮筋數 − 1（起始環）。','Hands off at the bell. Lift the starting ring; each new rubber band still fully attached counts as one unit: output = bands in the chain − 1 (the starting ring).');
   a('rule_invalid','未完成、斷裂、鬆脫或未接到起始環的橡皮筋不計分。','Incomplete, broken, loose or disconnected bands do not count.');
   a('rule_count','本組自行計數，在巡場 TA 監督下送出產量；TA 有最終裁定權。','Count your own output and submit it under TA supervision. The TA makes the final ruling.');
   a('rule_clear','每班結束收走成品，下一班重新從起始環開始。','Clear finished products after each shift. Start the next shift from a starting ring.');
@@ -26,7 +26,7 @@
   a('produce','一條鏈。只有受雇工人可以操作。','One chain. Hired workers only.');
   a('practice','暖身不計分，不需回報產量。','Practice is unscored. No output report.');
   a('practice_workers','全組練習串接與計數','Everyone may practise linking and counting');
-  a('count','鈴響放手 → 本組計數 → 送出','Hands off → count your output → submit');
+  a('count','鈴響放手 → 數整條鏈 − 1（起始環）→ 送出','Hands off → count the chain − 1 (starting ring) → submit');
   a('output','本組合格產量','Your valid output');
   a('submit','送出','Submit');
   a('resubmit','送出更正','Submit correction');
