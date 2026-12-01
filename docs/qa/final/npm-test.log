@@ -1,0 +1,130 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test@1.0.0 test
+> cd .. && node test/keys_test.js && node test/calc_test.js && node test/api_contract_test.js && node test/store_route_test.mjs && node test/ui_regression_test.mjs && node test/juice_receipt_test.mjs && node test/en_names_test.mjs && node test/rehearsal_reset_test.mjs && node test/extended_rounds_test.mjs && node test/classroom_v2_test.mjs && node test/classroom_ui_test.mjs && cd test && node sql_test.mjs
+
+unused keys: none person c_dv_short cd_idle screen_marginal no_featured feat1_open feat1_stop feat2_renew feat2_exit feat2_exit_plain feat2_exit_est debrief_screen pred_note all_in err_generic sound_mute sound_unmute err_roster_load save_failed all_verified no_producing draft_saved draft_memory lesson_show lesson_hide market_publish market_republish market_private market_live class_vs_stop class_vs_exit class_better actual_profit class_sunk_note class_exit_note class_comparable_better class_vs_alternative profit_plot_legend plot_stop_note plot_alternative_note observed_open_exit waiting_teacher renew_short exit_short group_renew group_exit group_missing all_open_better open_better ph_practice ph_decide0 ph_run0 ph_ledger0 extended_ph_decide1 extended_ph_run1 extended_ph_ledger1 extended_ph_decide2 extended_ph_run2 extended_ph_ledger2 extended_secs_name extended_period1 extended_period2 extended_rule2 extended_rule3 extended_rule4 extended_rule5 extended_market_p extended_market_screen_p extended_market_compare d1_h_first d1_screen_first extended_d1_h extended_d1_screen extended_d1_p extended_d1_screen_p extended_d2_h extended_d2_screen extended_total_h tip_practice tip_decide0 tip_run0 tip_ledger0 extended_tip_lobby extended_tip_decide1 extended_tip_market extended_plan_note extended_rec_note extended_class_vs_alternative extended_first_rent_paid err_timing_locked err_bad_duration
+keys ok 488 keys
+ok   draft 01 net column 0,4,6,4,0
+ok   marginal value 10,8,4,2
+ok   MC per ring 1.2,1.5,3,6
+ok   best L=2, G=6
+ok   p=4 profits after rent 2,12,14,12
+ok   positive tie → fewer workers
+ok   tie rule concrete
+ok   bead: best 2 workers, G=7
+ok   period1 profit −6, counterfactual −12
+ok   exit comparison uses renewal estimate, not exit versus itself
+ok   short-run comparison retains shutdown baseline
+ok   automatic example skips profitable renewal abandoned by a wrong exit
+ok   first-period featured choice does not leak into second-period selection
+ok   teacher can explicitly select an exception for discussion
+ok   exit without trial estimate is not counted as a comparable tie
+ok   period2 exit 0, estimate renew −6
+ok   total −6, openThenExit
+ok   aggregates
+ok   reported run stays pending; total is unknown
+ok   stop: −F, counterfactual best-plan estimate G−F
+ok   verifier pair 1↔2, final three cycle 3→4→5→3
+ok   table 4 verifies exactly table 3
+ok   gap tables still paired
+ok   single table has no verifier
+ok   empty tables ignored
+ok   gapped roster 2: everyone counts and is counted exactly once
+ok   gapped roster 3: everyone counts and is counted exactly once
+ok   gapped roster 4: everyone counts and is counted exactly once
+ok   gapped roster 5: everyone counts and is counted exactly once
+ok   gapped roster 6: everyone counts and is counted exactly once
+ok   gapped roster 7: everyone counts and is counted exactly once
+ok   gapped roster 8: everyone counts and is counted exactly once
+ok   gapped roster 9: everyone counts and is counted exactly once
+ok   gapped roster 10: everyone counts and is counted exactly once
+ok   gapped roster 11: everyone counts and is counted exactly once
+ok   gapped roster 12: everyone counts and is counted exactly once
+ok   gapped roster 13: everyone counts and is counted exactly once
+ok   gapped roster 14: everyone counts and is counted exactly once
+ok   gapped roster 15: everyone counts and is counted exactly once
+ok   gapped roster 16: everyone counts and is counted exactly once
+ok   gapped roster 17: everyone counts and is counted exactly once
+ok   gapped roster 18: everyone counts and is counted exactly once
+ok   gapped roster 19: everyone counts and is counted exactly once
+ok   gapped roster 20: everyone counts and is counted exactly once
+ok   gapped roster 21: everyone counts and is counted exactly once
+ok   gapped roster 22: everyone counts and is counted exactly once
+ok   gapped roster 23: everyone counts and is counted exactly once
+ok   gapped roster 24: everyone counts and is counted exactly once
+ok   gapped roster 25: everyone counts and is counted exactly once
+ok   gapped roster 26: everyone counts and is counted exactly once
+ok   gapped roster 27: everyone counts and is counted exactly once
+ok   gapped roster 28: everyone counts and is counted exactly once
+ok   gapped roster 29: everyone counts and is counted exactly once
+ok   gapped roster 30: everyone counts and is counted exactly once
+ok   gapped roster 31: everyone counts and is counted exactly once
+ok   gapped roster 32: everyone counts and is counted exactly once
+ok   gapped roster 33: everyone counts and is counted exactly once
+ok   gapped roster 34: everyone counts and is counted exactly once
+ok   gapped roster 35: everyone counts and is counted exactly once
+ok   gapped roster 36: everyone counts and is counted exactly once
+ok   gapped roster 37: everyone counts and is counted exactly once
+ok   gapped roster 38: everyone counts and is counted exactly once
+ok   gapped roster 39: everyone counts and is counted exactly once
+ok   gapped roster 40: everyone counts and is counted exactly once
+ok   missing first decision still has prepaid rent; next rent unknown
+ok   shutdown alternative is a positive-worker plan, even if it loses more
+ok   renew but hire zero: rent lost; exact exit alternative is zero
+ok   unverified trial data excluded from plans
+ok   marginal output uses paired factories, not changing-cohort means
+ok   projector averages use one complete-data cohort at all headcounts
+ok   changing sample cannot create a false downward projector mean
+ok   recommender returns suggestions
+[
+  { p: 2, w: 4, F: 11, aha: 4, above: 1, zero: 0, n: 5, score: 48 },
+  { p: 2, w: 3, F: 14, aha: 4, above: 1, zero: 0, n: 5, score: 47.95 },
+  { p: 2, w: 5, F: 9, aha: 4, above: 1, zero: 0, n: 5, score: 47.95 }
+]
+ok   revealFor
+PASS: all thirteen RPC payloads match deployed-schema argument names
+PASS: stale room responses, late responses after stop and wrong-room snapshots cannot replace current room data
+PASS: no-data ledgers, missing-decision recovery, chart labels, pagination, persistent drafts, honest action feedback and bilingual lesson
+PASS: receipt names the right alternative (open/stop/zero/unknown, zh/en) and flip tiles hug the digits
+PASS: English by default, remembered language, English names (validated, stable for legacy rooms, identical across languages), no Chinese in English UI across 3 roles × 10 phases
+PASS: assigned class list — 15 names on screen before check-in, matching ignores case/spaces, wrong table/name rejected, only real check-ins count
+PASS: rehearsal bots resume after reset; stale queued decisions do not cross rooms or phases
+PASS: three-round rent, actual-only scoring, scaled plans, independent decisions, all 84 bilingual role/phase screens, hidden decisions, unscored practice and locked timings
+PASS classroom v2 SQL/local model: 198 assertions (14 and 13 factories)
+PASS classroom UI: 84 bilingual role/phase screens; local full flow, autosave failure/retry/coalescing, 0/blank/correction, identity recovery, privacy, CSV and reset
+ok   code is 4 chars
+ok   rejects: short host key -> key_too_short
+ok   join returns token
+ok   rejects: table taken by other name -> table_taken
+ok   rejoin returns same token
+ok   rejects: bad code -> no_session
+ok   rejects: submit outside decide -> not_deciding
+ok   rejects: bad host key -> bad_host_key
+ok   rejects: report L above present -> bad_L
+ok   rejects: self report -> self_report
+ok   rejects: wrong token -> bad_team_token
+ok   trial run confirmed in snapshot
+ok   host overrides add runs
+ok   rejects: L above present -> bad_L
+ok   locked list shows 2, decisions hidden
+ok   own decision readable
+ok   rejects: others cannot read mine -> bad_team_token
+ok   period 1 decisions revealed
+ok   p1 runs use decided L
+ok   dispute flagged
+ok   period 2 still hidden
+ok   p2 revealed; exit forced L=0
+ok   rejects: exited team cannot be reported -> not_producing
+ok   params merged, others kept
+ok   host decide override
+ok   rejects: anon cannot read decisions -> permission denied for table fl_decisions
+ok   rejects: anon cannot read team tokens -> permission denied for table fl_team_secrets
+ok   rejects: anon cannot read host keys -> permission denied for table fl_secrets
+ok   rejects: anon cannot insert runs -> permission denied for table fl_runs
+ok   rejects: anon cannot call helper -> permission denied for function fl_chk_host
+ok   anon can snapshot
+ok   reset runs clears runs, keeps teams, back to lobby
+ok   host edits team
+ok   host deletes team
+ALL PASSED
