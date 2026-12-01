@@ -16,21 +16,20 @@
   a('joined','已加入，不需再次報到。','You are checked in. No need to join again.');
   a('available','實際出席人數','Students present');
   a('rules','生產規則','Production rules');
-  a('rule_chain','每班只有一條鏈。第一條橡皮筋就是起始環，之後每條新橡皮筋都只能接在鏈的尾端；不可另做小段再接上。','One chain per shift. Your first rubber band is the starting ring; add every new band to the end of that one chain. No separate pieces joined later.');
+  a('rule_chain','每班做出一條完整相連的橡皮筋鏈。串法和分工由各組自行決定，可以分段做再合併。','Each shift, build one connected chain of rubber bands. Your team decides how to link and share the work; you may make pieces and join them.');
   a('rule_workers','只有被雇用的工人可以碰橡皮筋、遞送或加工；其他人不可協助。','Only hired workers may touch, pass or link rubber bands. Others must not help.');
-  a('rule_bell','鈴響立即放手。輕提起始環，數仍完整連在鏈上的橡皮筋：產量＝整條鏈的橡皮筋數 − 1（起始環）。','Hands off at the bell. Lift the starting ring and count the bands still fully linked: output = bands in the chain − 1 (the starting ring).');
-  a('rule_invalid','未完成、斷裂、鬆脫或未接到起始環的橡皮筋不計分。','Incomplete, broken, loose or disconnected bands do not count.');
+  a('rule_bell','鈴響立即放手。只計一條完整相連的鏈：產量＝鏈上的橡皮筋數 − 1（第一條不計）。','Hands off at the bell. Only one connected chain counts: output = bands in the chain − 1 (the first band does not count).');
+  a('rule_invalid','沒有接進這條鏈、斷裂、鬆脫或未完成的橡皮筋不計分；若有好幾段，只算最長的一段。','Bands that are broken, loose, unfinished or not in the chain do not count. If you have several pieces, only the longest counts.');
   a('rule_count','本組自行計數，在巡場 TA 監督下送出產量；TA 有最終裁定權。','Count your own output and submit it under TA supervision. The TA makes the final ruling.');
   a('rule_clear','每班結束收走成品，下一班從一條新的橡皮筋重新開始。','Clear finished chains after each shift. Start the next shift with a fresh band.');
   a('rule_money','每輪利潤＝營收 − 當輪工資 − 當輪租金。','Profit each round = revenue − wages − rent.');
   a('produce','一條鏈。只有受雇工人可以操作。','One chain. Hired workers only.');
   a('practice','暖身不計分，不需回報產量。','Practice is unscored. No output report.');
   a('practice_workers','全組練習串接與計數','Everyone may practise linking and counting');
-  a('count','鈴響放手 → 數整條鏈 − 1 → 送出','Hands off → count the chain − 1 → submit');
+  a('count','本班產量','This shift’s output');
   a('output','本組合格產量','Your valid output');
   a('submit','送出','Submit');
-  a('resubmit','送出更正','Submit correction');
-  a('submitted','已送出 {0}。等待主持者；推進前仍可更正。','Submitted: {0}. Wait for the host; you can correct it before the next stage.');
+  a('submitted','已送出 {0}。等待主持人進行下一步；如需更正，請找 TA。','Submitted: {0}. Waiting for the host. If it is wrong, ask your TA.');
   a('saving','儲存中…','Saving…');
   a('saved','已儲存','Saved');
   a('failed','尚未儲存，請重試。','Not saved. Please retry.');
@@ -95,7 +94,7 @@
   a('timing','班次秒數','Shift durations');
   a('times','暖身 {0}s · 試產 {1}s · 生產 {2}s','Practice {0}s · trials {1}s · production {2}s');
   a('decision_cue','用手機選擇，點選即儲存。','Choose on your phone. Each tap saves.');
-  a('report_cue','TA 監督下，自行計數並送出。','Count your own output and submit under TA supervision.');
+  a('report_cue','鈴響後數一數，在 TA 監督下送出；送出後由 TA 更正。','Count after the bell and submit under TA supervision. After submitting, only the TA can correct it.');
   a('wait_cue','放下橡皮筋，等待主持者開始。','Hands off the bands and wait for the host.');
   a('final_cue','手機截圖保存資料，接著進入 IT／GT。','Save your results on your phone, then continue to IT / GT.');
   a('stats','教師結果統計','Teacher results');
@@ -112,7 +111,7 @@
   FL.dict.home_question={zh:'你們會怎麼經營這家工廠？',en:'How will you run your factory?'};
   FL.dict.home_intro=FL.dict.v_intro;FL.dict.home_steps=FL.dict.v_home_steps;
   FL.dict.tagline=FL.dict.v_intro;
-  FL.dict.cd_done_l={zh:'立即放手，本組計數',en:'Hands off. Count your own output.'};
+  FL.dict.cd_done_l={zh:'數整條鏈 − 1，再送出',en:'Count the chain − 1, then submit.'};
   var errors={stale_phase:['階段已更新，請重新整理後操作。','The stage changed. Refresh and try again.'],teams_pending:['還有工廠未完成。','Some factories are not finished.'],shift_not_finished:['請等待班次結束；若暫停中請先繼續。','Wait for the shift to finish; resume it if paused.'],market_locked:['決策開始後市場參數已鎖定。','Market parameters are fixed once decisions begin.'],refresh_required:['請重新整理以使用新版流程。','Refresh to use the new classroom flow.'],unsafe_restart:['重新開始會清除資料，請使用進階操作並確認。','Restarting clears output. Use advanced controls and confirm.'],unsafe_navigation:['請依序推進，或使用進階強制操作。','Advance in order, or use the advanced override.'],bad_sequence:['請重新整理後重試。','Refresh and try again.'],bad_decision:['請完成決策。','Complete your decision.']};
   Object.keys(errors).forEach(function(k){FL.dict['err_'+k]={zh:errors[k][0],en:errors[k][1]};});
 
@@ -160,7 +159,8 @@
   function output(s,tm,kind,L){var sh=FL.shiftOf(s),st=FL.shiftState(sh);if(st.st!=='done')return '';
     var r=s.runs.find(function(r){return r.team_id===tm.id&&r.kind===kind&&r.L===L&&String(r.shift_id)===String(sh.id);}),key=reportKey(s,tm,kind,L);
     if(reportDraft[key]==null){var raw=FL.ls.get(key);reportDraft[key]=raw==null?(r?String(r.q):''):raw;}
-    var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="2147483647" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(r?'<div class="v-submitted" role="status">'+t('v_submitted',r.q)+'</div>':'')+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t(r?'v_resubmit':'v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
+    if(r){delete reportDraft[key];FL.ls.del&&FL.ls.del(key);return '<section class="card stack v-output v-output-done"><h2>'+t('v_count')+'</h2><div class="v-submitted" role="status">'+t('v_submitted',r.q)+'</div></section>';}
+    var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="2147483647" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t('v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
   }
   FL.acts.vreport=function(el){var s=FL.snap(),tm=my(s),sh=FL.shiftOf(s),kind=el.dataset.kind,L=+el.dataset.lv,input=FL.$('#v_output'),text=input?input.value:'',key=reportKey(s,tm,kind,L);reportDraft[key]=text;FL.ls.set(key,text);
     if(!/^\d+$/.test(text)||!Number.isSafeInteger(+text)||+text>2147483647){reportError[key]=t('v_bad_output');FL.render(true);return;}

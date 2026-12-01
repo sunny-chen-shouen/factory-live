@@ -114,7 +114,7 @@ window.FL.dict = (function () {
 
   // market + plan
   a('market_h', '市場條件公布', 'Market announced');
-  a('p_name', '每環收購價 p', 'Price per ring p');
+  a('p_name', '每單位售價 p', 'Price per unit p');
   a('w_name', '每人工資 w', 'Wage per worker w');
   a('f_name', '每期租金 F', 'Rent per period F');
   a('secs_name', '每班秒數', 'Seconds per shift');
