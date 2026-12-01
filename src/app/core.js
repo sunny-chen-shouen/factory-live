@@ -79,7 +79,8 @@
   };
   FL.run = function (promise, okMsg) { // run an action, show friendly errors, then refresh
     return promise.then(function (r) { if (okMsg) FL.toast(okMsg); return FL.store.refresh().then(function () { return { ok: true, value: r }; }); })
-      .catch(function (e) { FL.showError(e); return { ok: false, error: e }; });
+      .catch(function (e) { FL.showError(e); // a timed-out write may still have landed: resync so the host sees the real stage
+        if (FL.store && FL.store.refresh) Promise.resolve().then(FL.store.refresh).catch(function () {}); return { ok: false, error: e }; });
   };
   FL.saveField = function (el, promise) {
     el.setAttribute('aria-busy', 'true'); el.classList.add('saving');
@@ -236,8 +237,10 @@
       clearTimeout(pending); pending = setTimeout(function () { FL.render(false); }, 900); return;
     }
     // Preserve panels the teacher/student opened while the same stage refreshes.
-    var openPanels = FL._renderContext===ctx ? FL.$$('details[open]').map(function(d){var summary=d.querySelector('summary');return summary?summary.textContent:'';}) : [];
-    FL._renderContext=ctx;
+    var panelCtx=FL.snap()?FL.snap().session.code+':'+FL.snap().session.phase+':'+r.role:'';
+    // Pause/resume bumps flow_epoch, so match panels by stage instead of epoch.
+    var openPanels = FL._panelContext===panelCtx ? FL.$$('details[open]').map(function(d){var summary=d.querySelector('summary');return summary?summary.textContent:'';}) : [];
+    FL._renderContext=ctx; FL._panelContext=panelCtx;
     document.body.className = r.role === 'screen' ? 'screen' : '';
     var app = FL.$('#app');
     var y = window.scrollY;
