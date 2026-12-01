@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source": "Actual browser CSV download HG9E",
+  "factories": 14,
+  "round_profit_checks": 42,
+  "renew": 11,
+  "exit": 3,
+  "apple": {
+    "trial_actual": [
+      "3",
+      "5",
+      "6",
+      "N/A"
+    ],
+    "round_profits": [
+      -4,
+      -12,
+      -12
+    ],
+    "total_profit": -28
+  },
+  "method": "Python csv independent formula 2*q-6*L-rent; rent12 except round3 exit0",
+  "humans": false
+}

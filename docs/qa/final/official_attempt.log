@@ -1,0 +1,18 @@
+{"phase":"lobby","seconds":27.3}
+{"phase":"practice","seconds":35.1}
+{"trial":1,"seconds":50.9}
+{"trial":2,"seconds":38.7}
+{"trial":3,"seconds":45.1}
+{"trial":4,"seconds":46.4}
+{"phase":"trials","seconds":186.3}
+{"test":"expected rejection","expected":"bad_L","actual":"rejected as required","status":"PASS"}
+{"phase":"market","seconds":17.3}
+{"test":"expected rejection","expected":"teams_pending","actual":"rejected as required","status":"PASS"}
+{"test":"expected rejection","expected":"stale_phase","actual":"rejected as required","status":"PASS"}
+{"phase":"round1","seconds":137.5}
+{"test":"expected rejection","expected":"teams_pending","actual":"rejected as required","status":"PASS"}
+{"test":"expected rejection","expected":"stale_phase","actual":"rejected as required","status":"PASS"}
+{"phase":"round2","seconds":113.2}
+{"test":"expected rejection","expected":"teams_pending","actual":"rejected as required","status":"PASS"}
+{"test":"expected rejection","expected":"stale_phase","actual":"rejected as required","status":"PASS"}
+[DOMException [AbortError]: This operation was aborted]

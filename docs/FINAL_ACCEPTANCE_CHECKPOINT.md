@@ -1,42 +1,28 @@
-# Factory LIVE 最終獨立驗收 Checkpoint
+# Factory LIVE｜最終獨立驗收 Checkpoint
 
-更新：2026-12-01（Asia/Taipei）。課堂：12/4 14:25–14:55。
+更新：2026/12/1（Asia/Taipei）。請先讀 FINAL_ACCEPTANCE_ZH.md；不要從頭重做。
 
-## 恢復工作入口
+## 現在狀態
 
-本輪基準：main fe54b0ad277af402581f81a559e8b98049a93f56；v2.4。驗收分支 final-acceptance-20261201。正式前端在必要驗收完成前不變；不改 IT、GT 或核心經濟學／教學設計。
+- 正式 main：fe54b0ad277af402581f81a559e8b98049a93f56，v2.4。Pages原成功部署不變。
+- 候選版：final-acceptance-20261201，v2.4.1；程式／bundle commit f85bf7c6fbbad03049f2a8bcc9e3a3f875eb0038。只有兩處前端修正，未改IT／GT、SQL、核心模型或教學。
+- 生產發布遭自動審核拒絕：本輪正式秒數API測試第三輪網路逾時，仍有必要人工檢查。未繞過；候選版保留供PR審閱，尚未部署。
+- 回滾點：pre-final-acceptance-20261201 = fe54b0ad；原pre-classroom-20261201 = b009c6a。
 
-## 階段 1：現況理解（已完成）
+## 階段成果
 
-- 讀取最新 tree、近期 12 筆 commits、CLASSROOM_REPORT_ZH、CLASSROOM_SOP_ZH、QA_ACCEPTANCE、official_timing.json、fast_timing.json 與維護來源／測試。
-- GitHub Actions run 46490695487：main fe54b0ad，Pages completed/success。此為部署紀錄，並非本輪操作驗收。
-- 正式流程：報到、30 秒暖身、4 次各 30 秒試產、三輪各 60 秒生產；p2/w6/F12；前兩輪各攤租金12，第三輪退出0。三人組跳過四人試產；本組提交／更正，決策自動儲存。歷史流程與資料保留。
-- 原始計時：14 個模擬 API clients，fast 339.4s，official 770.8s；都有完成 snapshot 及預期 rejection，不代表真人串環／收件／討論時間。
-- Google Docs 已讀所有 tabs。新版分頁 t.mufqogipa26u 內容對應 v2.4 SOP，另有部署紀錄；t.0 舊版保留且明示不用。新版仍明確列實體斷網、手機各階段與精確 1920×1080 為待驗。
+1. 現況理解完成：最新來源／12筆近期commits／三份既有交付／兩份原始計時JSON／Google Docs全部分頁均已讀。
+2. 獨立驗收已完成的範圍：本機完整npm test重跑通過；正式網址HG9E完成14桌三端三輪與CSV下載，42個輪次Python獨立公式核對通過；Apple−4/−12/−12合計−28，續租11／退出3／缺決策0。1桌手動＋13bots，5/30/60秒，不是14組真人。
+3. 手機390×844：JXK2報到、暖身、試產、0／更正、草稿重整、N/A；1920×1080試產投影無裁切。有四張截圖。原連線瀏覽器反覆逾時，後半手機畫面及最終1920仍待驗；JXK2以API推進至market作手機補驗準備後停止，沒有假裝完成。
+4. 新14組正式30/30/60 API測試完成前兩輪，在第三輪30秒RPC timeout中斷：INCOMPLETE；原舊770.8s／339.4s完整證據未覆寫。詳final/official_attempt.*。
+5. 修正：CSV中斷產量時工資undefined→MISSING；教師生產／暫停指令正確。先重現失敗，再加斷言修正；完整suite通過。來源與兩份bundle一致。
+6. Google Docs新版已新增「九、12/1 新窗口最終獨立驗收補充」，readback確認；舊版保留。報告及Claude交接文件已寫好。Claude本人未複查。
 
-## 階段 2：獨立驗收（進行中）
+## 恢復時只做剩餘項目
 
-- 正重新執行既有本機測試。
-- 待：正式網址完整三端操作、手機各階段、14 組投影、網路恢復、決策及產量、最終 CSV。
-- 任何修正必須附重現與重驗；模擬、瀏覽器操作及真人測試分開記錄。
+- 實體斷網／恢復（環境無控制，DevTools政策阻擋未繞過）；手機市場／決策／結果／最終長頁；最終1920排名。
+- 真人串環正式秒數／耗材／起始環／計數收件；教室網路／投影／音效；12/4 13:30至少3TA複驗。
+- 舊TA README與PS Slide2過時規則尚未同步。
+- 不要未經確認就部署；有新的完整必要驗收證據或使用者明確批准後，再處理候選PR／Pages及部署後smoke。
 
-## 階段 3：凍結與交接（待完成）
-
-- 待本輪測試結果、剩餘人工事項與 Claude 獨立複查說明。
-- 舊 TA README／PS Slide 2 的過時實體規則仍需另行同步；未取得／修改，不能宣稱完成。
-- 人工必留：正式秒數串環產量、耗材／起始環、收件速度、教室 Wi-Fi／熱點／投影／音效、12/4 13:30 至少三位 TA 複驗。
-
-### 階段 2 中途 checkpoint
-
-- 本機 npm ci / npm test 全通過（含 198 SQL/model assertions、84 雙語畫面、13 RPC 契約）。
-- 正式網址新建隔離 QA 房 JXK2；1 桌手動操作（Apple、3 人）+ 13 個內建模擬工廠，共 14 桌、49 人。正式 30/30/60 秒，未跳過倒數。
-- 390×844：報到、重整身分恢復、暖身、試產倒數、空白阻擋、提交 0、更正為3、下一班輸入5未提交重整仍保留、第三班輸入6、第四班 N/A 已確認。
-- 1920×1080：用 DOM innerWidth/innerHeight 交叉確認真實 viewport；14 組試產投影 scrollWidth=1920 / scrollHeight=1080，無裁切。原始截圖待整理入 docs/qa/final/。
-- 待繼續房 JXK2：四人試產後 → Market → 三輪 → 最終資料與 CSV。
-- 發現並修正（未部署）：未回報生產的 CSV 工資輸出 undefined，改為 MISSING；教師台生產中錯誤等待指令，改為生產指令，暫停顯示 Paused。新增斷言先重現 CSV 失敗，再修正並通過 classroom_ui_test。
-- 尚未實體斷網；目前瀏覽器控制只有 viewport、沒有斷網控制，不能把注入失敗／重整當成實體斷網。
-
-- 原連線瀏覽器在 JXK2 試產完成後有兩次控制逾時，未推進到市場。改用獨立瀏覽器另建 HG9E，1 桌手動＋13 模擬、49 人，暖身5秒、試產30秒、生產60秒，正在第四試產。不可將此房記為正式30/30/60完整驗收。
-- 新14組正式30/30/60秒 API 獨立測試已啟動；輸出另存 docs/qa/final/official_timing.json，不覆寫舊證據。未完成前不標PASS。
-- 手機及1920截圖已建立 GitHub blobs，待納入驗收分支 tree。
-- 程式修正與中途紀錄已透過 GitHub connector 保存至41e562f（本機git push無認證；未改成匿名或擴權）。
+證據：docs/qa/final/；報告：docs/FINAL_ACCEPTANCE_ZH.md；複查交接：docs/CLAUDE_INDEPENDENT_REVIEW_ZH.md。不要把模擬、注入失敗或桌面學生端等同真人／實體斷網／完整手機驗收。

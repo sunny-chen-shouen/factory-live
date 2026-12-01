@@ -1,0 +1,21 @@
+{
+  "status": "INCOMPLETE_NETWORK_TIMEOUT",
+  "participants": "14 simulated API clients; not human groups",
+  "durations": {
+    "practice_secs": 30,
+    "trial_secs": 30,
+    "secs": 60
+  },
+  "completed": [
+    "lobby",
+    "practice",
+    "trials 1–4",
+    "market",
+    "round 1",
+    "round 2"
+  ],
+  "interrupted": "round 3, after expected stale_phase rejection",
+  "failure": "AbortError: This operation was aborted (30-second RPC timeout)",
+  "final_snapshot": null,
+  "note": "Not a full pass. Earlier official_timing.json remains prior-run evidence and was not overwritten. No restart after user requested acceleration."
+}
