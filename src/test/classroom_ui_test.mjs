@@ -34,9 +34,21 @@ await patch({phase:'debrief',shift:{}});FL.me=identities[1];FL.myDec=await api.m
 const complete=JSON.parse(JSON.stringify(FL.snap()));let screens=0;
 for(const lang of ['en','zh']){FL.lang=lang;for(const phase of C.phasesFor(complete.session.params)){FL.store.snap=JSON.parse(JSON.stringify(complete));FL.store.snap.session.phase=phase;if(/^decide/.test(phase))FL.store.snap.decisions=FL.store.snap.decisions.filter(d=>d.period!==C.phasePeriod(phase));if(['practice','trial'].includes(phase)||/^run/.test(phase))FL.store.snap.session.shift={id:'display',phase,L:4,starts_at:now-40000,ends_at:now-1,secs:30};for(const role of ['team','host','screen']){const el=render(role),txt=el.textContent;assert.ok(!txt.includes('⟦'),phase+' '+role+' missing key');assert.ok(!txt.includes('undefined'),phase+' '+role+' undefined');assert.ok(!/neighbour|neighbor|Lock in|forecast|best headcount|鄰桌|鎖定決策|預測/.test(txt),phase+' '+role+' obsolete/spoiler text');if(lang==='en')assert.ok(!/[\u3400-\u9fff]/.test(txt),phase+' '+role+' Chinese leak');if(role==='team'){assert.equal(el.querySelectorAll('[data-act=leave]').length,0);assert.equal(el.querySelectorAll('[data-act=lock1],[data-act=lock2]').length,0);}if(role==='screen'&&/^decide/.test(phase)){assert.equal(el.querySelectorAll('.v-tiles .fac.open').length,0,'no private hiring leaked by art');assert.equal(el.querySelectorAll('.v-tiles .fac.exit').length,0);}screens++;}}}
 FL.store.snap=complete;const csv=FL.classroom.csv(complete);assert.ok(csv.includes('N/A'));assert.ok(!csv.includes('predict'));assert.ok(csv.includes('round_3_lease'));assert.equal(csv.split('\n').length,15);assert.ok(render('team').textContent.includes(FL.t('v_final')));
+// Emergency exports may have decisions but no scored output. Keep unknown
+// financial cells explicit; never serialize JavaScript's undefined value.
+const interrupted=JSON.parse(JSON.stringify(complete));
+interrupted.runs=interrupted.runs.filter(r=>r.kind==='trial');
+const interruptedCSV=FL.classroom.csv(interrupted);
+assert.ok(!interruptedCSV.includes('undefined'),'incomplete export must not contain undefined');
+const interruptedRows=interruptedCSV.replace(/^\ufeff/,'').split('\n').map(line=>line.slice(1,-1).split('\",\"'));
+for(const row of interruptedRows.slice(1))for(const k of [1,2,3]){
+ const L=row[interruptedRows[0].indexOf('round_'+k+'_workers')];
+ if(+L>0)assert.equal(row[interruptedRows[0].indexOf('round_'+k+'_wages')],'MISSING');
+}
 // Practice never requests a scored report; a running projector never says to wait.
 FL.lang='en';FL.store.snap=JSON.parse(JSON.stringify(complete));FL.store.snap.session.phase='practice';FL.store.snap.session.shift={id:'practice-cue',phase:'practice',starts_at:now-30000,ends_at:now-1,secs:30};assert.ok(!render('host').textContent.includes(FL.t('v_report_cue')));assert.ok(!render('screen').textContent.includes(FL.t('v_report_cue')));
 FL.store.snap.session.phase='trial';FL.store.snap.session.shift={id:'running-cue',phase:'trial',L:2,starts_at:now-1000,ends_at:now+29000,secs:30};assert.ok(!render('screen').textContent.includes(FL.t('v_wait_cue')));
+assert.ok(!render('host').textContent.includes(FL.t('v_wait_cue')),'running host must not instruct factories to wait');
 FL.store.snap=JSON.parse(JSON.stringify(complete));
 // Saving state hydrates after asynchronous private decision fetch (refresh recovery).
 FL.store.snap.session.phase='decide2';FL.myDec=[];FL.me=identities[4];render('team');FL.myDec=await api.myDecisions(FL.me.team_id,FL.me.token);render('team');assert.equal(FL.classroom.currentSave(FL.snap()).renew,false);
