@@ -110,7 +110,9 @@ English: Please take a screenshot of your final screen. You will use your trial 
 
 學生選錯房間／工廠：收起的 Connection & check-in help 有 Change room / factory，二次確認後離開手機目前身分，伺服器紀錄保留。原手機保留私人恢復資訊；相同桌號不是任何新手機都能取回身分。換手機或清除瀏覽資料時，教師到 Tools → Restore a factory phone，選該桌並產生私人連結／QR，只交給該組，絕不可投影。
 
-需要重跑：Exceptions & advanced controls 可 Pause shift／Resume shift，或 Restart current shift／Clear current shift。重跑及清除有二次確認，會清除目前班次產量；只在確實需要重做時使用，不可把它當作正常下一步。
+暫停：v2.4.2-rc 起，生產倒數或進行中時 Pause shift／Resume shift 直接在最上方固定控制區（暫停時 Resume shift 為主按鈕），不必再展開例外面板；鈴響後按鈕自動消失。v2.4／v2.4.1 正式版仍在 Exceptions & advanced controls 內，暫停後面板可能收起，需重新展開才能 Resume。
+
+需要重跑：Exceptions & advanced controls 可 Restart current shift／Clear current shift。重跑及清除有二次確認，會清除目前班次產量；只在確實需要重做時使用，不可把它當作正常下一步。
 
 時間超過目標：縮短主持重複說明及帳本停留，決策／回報並行，讓巡場 TA 同時收件；保留全部試產與 60 秒正式生產。不要靠省略必要輪次、填假數字或強制推進來補時間。若到 14:55 仍無法完成，清楚記錄未完成輪次並銜接 IT；不能宣稱完成完整遊戲。重大網站故障則保留已得實體／紙本資料，用既有標準工廠說明後進 IT，不修改 IT／GT 題目。
 

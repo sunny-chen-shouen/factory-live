@@ -40,6 +40,7 @@
   a('editable','點選即儲存，主持者進入生產前可修改。','Tap to save. Change your choice until production begins.');
   a('workers','雇用人數','Workers to hire');
   a('stop','停工 · 0','Stop · 0');
+  a('stop_l','停工','Stop');
   a('renew','續租','Renew lease');
   a('exit','退出','Exit');
   a('lease12','前兩輪租金已預付，共 {0}，每輪分攤 {1}；工資每輪另計。','Rent for rounds 1–2 is prepaid: {0} total, allocated at {1} per round. Wages are charged each round.');
@@ -150,7 +151,7 @@
   FL.acts.vhire=function(el){var x=currentSave(FL.snap());x.L=+el.dataset.lv;if(x.per<2)x.renew=true;enqueue(x);FL.render(true);};
   FL.acts.vrenew=function(el){var x=currentSave(FL.snap()),renew=el.dataset.v==='1';if(x.renew!==renew){x.renew=renew;x.L=renew?null:0;}enqueue(x);FL.render(true);};
   FL.acts.vretry=function(){var x=currentSave(FL.snap());if(x.status!=='error')return;x.next=x.error;x.error=null;pump(x);};
-  function decision(s,tm,per){var x=currentSave(s),btns='';for(var L=0;L<=tm.present;L++)btns+='<button class="btn '+(x.L===L?'on acc':'')+'" data-act="vhire" data-lv="'+L+'" aria-pressed="'+(x.L===L)+'">'+(L===0?t('v_stop'):L)+'</button>';
+  function decision(s,tm,per){var x=currentSave(s),btns='';for(var L=0;L<=tm.present;L++)btns+='<button class="btn '+(x.L===L?'on acc':'')+'" data-act="vhire" data-lv="'+L+'" aria-pressed="'+(x.L===L)+'">'+(L===0?'<span class="v-stop-n">0</span><span class="v-stop-l">'+t('v_stop_l')+'</span>':L)+'</button>';
     return '<section class="card stack v-decision"><h2>'+t('v_round',per+1)+' · '+(per===2?t('d2_q'):t('v_workers'))+'</h2>'+params(s)+lease(s,per)+(per===2?'<div class="seg c2"><button class="btn '+(x.renew===true?'on acc':'')+'" data-act="vrenew" data-v="1">'+t('v_renew')+'</button><button class="btn '+(x.renew===false?'on acc':'')+'" data-act="vrenew" data-v="0">'+t('v_exit')+'</button></div>':'')+(per<2||x.renew===true?'<div class="v-hire seg" style="grid-template-columns:repeat('+Math.min(5,tm.present+1)+',1fr)">'+btns+'</div>':'')+saveStatus(x)+(per===2&&x.renew===true&&x.L==null?'<p class="small">'+t('v_renew_incomplete')+'</p>':'')+'<p class="tiny muted">'+t('v_editable')+'</p></section><section class="card"><h3>'+t('v_trial_data')+'</h3>'+trialTable(s,tm,true)+(per>0?history(s,tm,per-1):'')+'</section>';
   }
   // Draft counts survive renders and refreshes, but are scoped to this exact shift.
