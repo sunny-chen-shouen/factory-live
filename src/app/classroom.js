@@ -16,7 +16,7 @@
   a('joined','已加入，不需再次報到。','You are checked in. No need to join again.');
   a('available','實際出席人數','Students present');
   a('rules','生產規則','Production rules');
-  a('rule_chain','每班只有一條鏈。第一條橡皮筋就是起始環，新的橡皮筋只能接在鏈的尾端；不可另做小段再接上。','One chain per shift. Your first band is the starting ring; add each new band to the end of that chain. No separate pieces.');
+  a('rule_chain','每班只有一條鏈。第一條橡皮筋就是起始環，新的橡皮筋都要直接接在這條鏈上；不可另做小段再接上。','One chain per shift. Your first band is the starting ring. Add every new band to the same chain. Do not make separate pieces and join them later.');
   a('rule_workers','只有被雇用的工人可以碰橡皮筋、遞送或加工；其他人不可協助。','Only hired workers may touch, pass or link rubber bands. Others must not help.');
   a('rule_bell','鈴響立即放手。數仍完整連在鏈上的橡皮筋：產量＝鏈上的橡皮筋數 − 1（第一條不計）。','Hands off at the bell. Count the bands still fully linked: output (rings) = bands in the chain − 1. The first band does not count.');
   a('rule_invalid','斷裂、鬆脫、未完成或沒有接在鏈上的橡皮筋不計分。','Broken, loose, unfinished or unlinked bands do not count.');
