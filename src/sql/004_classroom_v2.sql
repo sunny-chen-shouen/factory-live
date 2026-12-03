@@ -221,7 +221,7 @@ begin
  select * into s from fl_sessions where code=c for update;
  if not coalesce((s.params->>'classroom_v2')::boolean,false) then raise exception 'wrong_version'; end if;
  if p_epoch is distinct from s.flow_epoch or p_shift is null or p_shift is distinct from s.shift->>'id' then raise exception 'stale_phase'; end if;
- if s.shift->>'phase' is distinct from s.phase or not s.shift ? 'ends_at' or s.shift ? 'paused_at' or (s.shift->>'ends_at')::bigint>fl_now() then raise exception 'shift_not_finished'; end if;
+ if s.shift->>'phase' is distinct from s.phase or not s.shift ? 'ends_at' or s.shift ? 'paused_at' or (s.shift->>'ends_at')::numeric>fl_now() then raise exception 'shift_not_finished'; end if;
  if p_q is null or p_q<0 then raise exception 'bad_q'; end if;
  if p_seq is null or p_seq<1 then raise exception 'bad_sequence'; end if;
  select present into k from fl_teams where id=p_team;
@@ -279,14 +279,14 @@ begin
    if not force_it and array_position(phases,nxt)<>array_position(phases,s.phase)+1 then raise exception 'unsafe_navigation'; end if;
    if not force_it and jsonb_array_length(fl_pending_v2(p_code,s.phase='trial'))>0 then raise exception 'teams_pending'; end if;
    if not force_it and (s.phase in ('practice','trial') or s.phase like 'run%') and
-    (not s.shift ? 'ends_at' or s.shift ? 'paused_at' or (s.shift->>'ends_at')::bigint>fl_now()) then raise exception 'shift_not_finished'; end if;
+    (not s.shift ? 'ends_at' or s.shift ? 'paused_at' or (s.shift->>'ends_at')::numeric>fl_now()) then raise exception 'shift_not_finished'; end if;
    if s.phase='market' and not coalesce((coalesce(p_patch->'params'->>'market_published',s.params->>'market_published'))::boolean,false) then raise exception 'publish_first'; end if;
   end if;
   if p_patch ? 'shift' and p_patch->'shift' ? 'id' then
    sh:=p_patch->'shift';
    if sh->>'phase' is distinct from nxt then raise exception 'bad_shift'; end if;
    if sh->>'id' is distinct from s.shift->>'id' then
-    if s.shift ? 'id' and not force_it and ((s.shift->>'ends_at')::bigint>fl_now() or s.shift ? 'paused_at' or jsonb_array_length(fl_pending_v2(p_code,false))>0 or (s.phase='trial' and sh->>'L'=s.shift->>'L')) then raise exception 'unsafe_restart'; end if;
+    if s.shift ? 'id' and not force_it and ((s.shift->>'ends_at')::numeric>fl_now() or s.shift ? 'paused_at' or jsonb_array_length(fl_pending_v2(p_code,false))>0 or (s.phase='trial' and sh->>'L'=s.shift->>'L')) then raise exception 'unsafe_restart'; end if;
     -- Use the database clock; the client cannot shorten official shifts or fake completion.
     sh:=sh || jsonb_build_object('starts_at',fl_now()+4000,'ends_at',fl_now()+4000+1000*(case when nxt='practice' then (s.params->>'practice_secs')::int when nxt='trial' then (s.params->>'trial_secs')::int else (s.params->>'secs')::int end));
     if nxt='trial' then

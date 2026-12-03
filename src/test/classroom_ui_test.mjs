@@ -63,6 +63,12 @@ const ta=hostEl.querySelector('details.v-overrides');assert.ok(ta);ta.open=true;
 FL.store.snap.session.flow_epoch=(FL.store.snap.session.flow_epoch||0)+1;Object.assign(FL.store.snap.session.shift,{paused_at:now,pre_left:0,run_left:55000});FL.render(false);
 hostEl=w.document.querySelector('#app');assert.equal(hostEl.querySelector('details.v-overrides').open,true,'TA panel stays open across pause');
 const resume=hostEl.querySelector('.v-command [data-act=vpause]');assert.ok(resume&&resume.classList.contains('primary'));assert.equal(resume.textContent,FL.t('v_resume'));
+{// Pause/resume must store whole-millisecond times: the server casts them to integers.
+const realSet=FL.api.hostSet,realNow=FL.store.serverNow;let sent=[];FL.api.hostSet=function(c,k,p){sent.push(p);return Promise.resolve(1);};FL.store.serverNow=()=>now+0.5;
+FL.store.snap.session.shift={id:'pause-run',phase:'run1',starts_at:now-5000.25,ends_at:now+55000.25,secs:60};FL.acts.vpause();
+FL.store.snap.session.shift=Object.assign({},sent[0].shift);FL.acts.vpause();
+for(const p of sent)for(const k of ['starts_at','ends_at','paused_at','pre_left','run_left'])if(p.shift[k]!=null)assert.ok(Number.isInteger(p.shift[k]),k+' is an integer');
+assert.ok(sent.length===2&&sent[1].shift.paused_at==null,'resume clears pause');FL.api.hostSet=realSet;FL.store.serverNow=realNow;}
 FL.store.snap.session.shift={id:'pause-run',phase:'run1',starts_at:now-61000,ends_at:now-1000,secs:60};assert.ok(!render('host').querySelector('[data-act=vpause]'),'no pause after the bell');
 // A teacher-only recovery link restores the same factory without clearing scores.
 FL.store.snap=JSON.parse(JSON.stringify(complete));const recovery=await api.hostRejoinV2(code,'test-key',identities[3].team_id,FL.snap().session.flow_epoch);const beforeRecovery=FL.snap().runs.length;

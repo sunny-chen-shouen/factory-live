@@ -361,6 +361,12 @@ window.FL.dict = (function () {
   a('back_home', '回首頁', 'Home');
   a("dismiss", "關閉", "Dismiss");
   a("error_details", "技術細節", "Technical details");
+  a('err_stale_phase', '畫面已過期，請重新整理後再按一次。', 'This screen is out of date. Refresh the page and try again.');
+  a('err_shift_not_finished', '這一班還沒結束（或仍在暫停），請等鈴響後再按。', 'This shift has not finished yet (or is paused). Wait for the bell, then try again.');
+  a('err_teams_pending', '還有工廠沒完成，請看 Waiting for。', 'Some factories are not done yet. Check Waiting for.');
+  a('err_unsafe_navigation', '不能跳過這一步，請照順序按主按鈕。', 'You cannot skip this step. Use the main button in order.');
+  a('err_unsafe_restart', '這一班還在進行或有工廠沒交，不能重開。', 'This shift is still running or waiting for factories, so it cannot restart.');
+  a('err_publish_first', '請先按 Publish market & start decisions。', 'Publish the market first.');
   a("err_retry", "未能儲存，請檢查連線後再試；輸入仍保留。", "Could not save. Check your connection and try again; your input is retained.");
   a("saving", "儲存中…", "Saving…");
   a("save_failed", "未儲存，請重試", "Not saved; retry");
