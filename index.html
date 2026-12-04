@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="2026-12-03-classroom-v2.5.1">
+<meta name="application-version" content="2026-12-04-classroom-v2.5.2">
 <title>Factory LIVE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -1107,7 +1107,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(!s.params.classroom_v2)throw new Error('wrong_version');
       if(shift==null||String(sh.id)!==String(shift))throw new Error('stale_phase');
       if(sh.phase!==s.phase||sh.ends_at==null||sh.paused_at!=null||sh.ends_at>now())throw new Error('shift_not_finished');
-      if(!Number.isInteger(q)||q<0||q>2147483647)throw new Error('bad_q');
+      if(!Number.isInteger(q)||q<0||q>200)throw new Error('bad_q');
       if(!Number.isSafeInteger(seq)||seq<1)throw new Error('bad_sequence');
       if(kind==='trial'){if(s.phase!=='trial')throw new Error('not_in_phase');if(L!==sh.L||L<1||L>tm.present)throw new Error('bad_L');}
       else if(['p0','p1','p2'].includes(kind)){if(s.phase!=='run'+kind[1])throw new Error('not_in_phase');var d=db.decisions.find(function(d){return d.team_id===team&&d.period===+kind[1];});if(!d||!d.complete||!d.renew||d.L<1)throw new Error('not_producing');if(L!==d.L)throw new Error('bad_L');}else throw new Error('bad_kind');
@@ -1120,7 +1120,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var tm=db.teams.find(function(t){return t.id===team&&t.code===code;});if(!tm)throw new Error('wrong_session');
       if(kind==='trial'){if(!Number.isInteger(L)||L<1||L>tm.present)throw new Error('bad_L');}
       else if(['p0','p1','p2'].includes(kind)){if(!db.decisions.some(function(d){return d.team_id===team&&d.period===+kind[1]&&d.complete&&d.renew&&d.L===L&&L>0;}))throw new Error('not_producing');}else throw new Error('bad_kind');
-      if(q!=null&&(!Number.isInteger(q)||q<0||q>2147483647))throw new Error('bad_q');
+      if(q!=null&&(!Number.isInteger(q)||q<0||q>200))throw new Error('bad_q');
       if(q==null)db.runs=db.runs.filter(function(r){return !(r.team_id===team&&r.kind===kind&&r.L===L);});
       else upsert(db.runs,function(r){return r.team_id===team&&r.kind===kind&&r.L===L;},{team_id:team,kind:kind,L:L,q:q,status:'host',shift_id:String(s.shift.id||''),client_seq:now()*1000,flow_epoch:epoch});bump(db,code);save(db);
     });};
@@ -2535,7 +2535,7 @@ window.FL.dict = (function () {
     var x = function (L) { return m.l + (W - m.l - m.r) * (L / 4); }, y = function (q) { return H - m.b - (H - m.t - m.b) * (q / maxQ); };
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + t('chart_alt') + '">';
     s += '<text x="' + m.l + '" y="22" font-size="18" fill="#5b564e">' + t('chart_y', C.shiftSeconds(snap.session.params, 'trial')) + '</text>';
-    for (var g = 0; g <= maxQ; g += maxQ <= 10 ? 2 : 4) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e3dccd" stroke-width="2"/><text x="' + (m.l - 10) + '" y="' + (y(g) + 6) + '" text-anchor="end" font-size="18" fill="#5b564e">' + g + '</text>';
+    var gstep = maxQ <= 10 ? 2 : maxQ <= 24 ? 4 : Math.ceil(maxQ / 6 / 5) * 5; for (var g = 0; g <= maxQ; g += gstep) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e3dccd" stroke-width="2"/><text x="' + (m.l - 10) + '" y="' + (y(g) + 6) + '" text-anchor="end" font-size="18" fill="#5b564e">' + g + '</text>';
     for (var L = 0; L <= 4; L++) s += '<text x="' + x(L) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="20" fill="#1c1b1a" font-weight="700">' + L + '</text>';
     s += '<text x="' + (W / 2) + '" y="' + (H - 0) + '" text-anchor="middle" font-size="16" fill="#5b564e">' + t('c_workers') + '</text>';
     series.forEach(function (pts) {
@@ -3018,7 +3018,7 @@ window.FL.dict = (function () {
 
   /* ------------------------------------------------ teams tab */
   function numInput(snap, tm, kind, L, run) {
-    return '<input class="inl" type="number" min="0" max="' + (snap.session.params.classroom_v2 ? 2147483647 : 300) + '" value="' + (run ? run.q : '') + '" data-change="hnum" data-team="' + tm.id + '" data-kind="' + kind + '" data-lv="' + L + '" aria-label="' + kind + ' ' + L + '">' +
+    return '<input class="inl" type="number" min="0" max="' + (snap.session.params.classroom_v2 ? 200 : 300) + '" value="' + (run ? run.q : '') + '" data-change="hnum" data-team="' + tm.id + '" data-kind="' + kind + '" data-lv="' + L + '" aria-label="' + kind + ' ' + L + '">' +
       (run ? (run.status === 'disputed' ? ' <span class="chip bad">!</span>' : run.status === 'reported' ? ' <span class="chip">?</span>' : '') : '');
   }
   FL.acts.hnum = function (el) {
@@ -3258,7 +3258,7 @@ window.FL.dict = (function () {
   a('change_room','更換房間／工廠','Change room / factory');
   a('change_note','再次按下將清除這支手機的報到身分，伺服器資料會保留。','Press again to clear this phone’s check-in. Server data stays saved.');
   a('lookup','讀取場次','Find session');
-  a('bad_output','請輸入有效的非負整數，0 也需要明確送出。','Enter a non-negative whole number. Submit 0 explicitly when output is zero.');
+  a('bad_output','請輸入 0 到 200 的整數，0 也需要明確送出。','Enter a whole number from 0 to 200. Submit 0 explicitly when output is zero.');
   a('progress','已完成 {0} / {1}','Complete {0} / {1}');
   a('all_done','全部完成','All done');
   a('no_input','本階段不需提交資料','No submission in this stage');
@@ -3354,10 +3354,10 @@ window.FL.dict = (function () {
     var r=s.runs.find(function(r){return r.team_id===tm.id&&r.kind===kind&&r.L===L&&String(r.shift_id)===String(sh.id);}),key=reportKey(s,tm,kind,L);
     if(reportDraft[key]==null){var raw=FL.ls.get(key);reportDraft[key]=raw==null?(r?String(r.q):''):raw;}
     if(r){delete reportDraft[key];FL.ls.del&&FL.ls.del(key);return '<section class="card stack v-output v-output-done"><h2>'+t('v_count')+'</h2><div class="v-submitted" role="status">'+t('v_submitted',r.q)+'</div></section>';}
-    var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="2147483647" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t('v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
+    var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="200" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t('v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
   }
   FL.acts.vreport=function(el){var s=FL.snap(),tm=my(s),sh=FL.shiftOf(s),kind=el.dataset.kind,L=+el.dataset.lv,input=FL.$('#v_output'),text=input?input.value:'',key=reportKey(s,tm,kind,L);reportDraft[key]=text;FL.ls.set(key,text);
-    if(!/^\d+$/.test(text)||!Number.isSafeInteger(+text)||+text>2147483647){reportError[key]=t('v_bad_output');FL.render(true);return;}
+    if(!/^\d+$/.test(text)||!Number.isSafeInteger(+text)||+text>200){reportError[key]=t('v_bad_output');FL.render(true);return;}
     var ctx=context(s);reportBusy[key]=true;reportError[key]=null;FL.render(true);
     return FL.api.reportSelf(FL.me.team_id,FL.me.token,kind,L,+text,sh.id,epoch(s),nextSeq()).then(function(res){if(context(FL.snap())!==ctx)return;if(!res||res.q!==+text)throw new Error('stale_phase');if(FL.fx)FL.fx.buzz(30);return FL.store.refresh();}).catch(function(err){if(FL.snap()&&context(FL.snap())===ctx)reportError[key]=FL.errText(err);}).finally(function(){reportBusy[key]=false;FL.render(true);});
   };
@@ -3457,7 +3457,7 @@ window.FL.dict = (function () {
   };
   FL.views.host.update=function(r){if(!v2(FL.snap())){if(oldHost.update)oldHost.update(r);return;}var box=FL.$('.v-command');if(box){var d=document.createElement('div');d.innerHTML=command(FL.snap());box.replaceWith(d.firstChild);}};
 
-  ['hnum','hq','hq2'].forEach(function(name){var old=FL.acts[name];FL.acts[name]=function(el){if(v2(FL.snap())){var input=name==='hnum'?el:FL.$('#hq_'+el.dataset.team+(name==='hq2'?'_'+el.dataset.kind:''));var value=input&&input.value;if(!/^\d+$/.test(value||'')||+value>2147483647){FL.toast(t('v_bad_output'));FL.render(true);return;}}return old(el);};if(name==='hnum')FL.changes.hnum=FL.acts.hnum;});
+  ['hnum','hq','hq2'].forEach(function(name){var old=FL.acts[name];FL.acts[name]=function(el){if(v2(FL.snap())){var input=name==='hnum'?el:FL.$('#hq_'+el.dataset.team+(name==='hq2'?'_'+el.dataset.kind:''));var value=input&&input.value;if(!/^\d+$/.test(value||'')||+value>200){FL.toast(t('v_bad_output'));FL.render(true);return;}}return old(el);};if(name==='hnum')FL.changes.hnum=FL.acts.hnum;});
   var oldBotsClear=FL.acts.hbotsclear;FL.acts.hbotsclear=function(el){if(v2(FL.snap())&&!FL.hostParts.twice(el,t('sure')))return;return oldBotsClear(el);};
   FL.dict.roster_screen_tip={zh:'找到你們的桌號，在手機選擇同一間工廠。',en:'Find your table, then choose the matching factory on your phone.'};
   FL.dict.roster_note={zh:'學生依桌號選取工廠名稱，再填實到人數。已報到的名稱會保留。',en:'Students choose their table and factory, then enter attendance. Checked-in names stay fixed.'};

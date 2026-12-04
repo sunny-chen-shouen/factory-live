@@ -266,7 +266,7 @@
       if(!s.params.classroom_v2)throw new Error('wrong_version');
       if(shift==null||String(sh.id)!==String(shift))throw new Error('stale_phase');
       if(sh.phase!==s.phase||sh.ends_at==null||sh.paused_at!=null||sh.ends_at>now())throw new Error('shift_not_finished');
-      if(!Number.isInteger(q)||q<0||q>2147483647)throw new Error('bad_q');
+      if(!Number.isInteger(q)||q<0||q>200)throw new Error('bad_q');
       if(!Number.isSafeInteger(seq)||seq<1)throw new Error('bad_sequence');
       if(kind==='trial'){if(s.phase!=='trial')throw new Error('not_in_phase');if(L!==sh.L||L<1||L>tm.present)throw new Error('bad_L');}
       else if(['p0','p1','p2'].includes(kind)){if(s.phase!=='run'+kind[1])throw new Error('not_in_phase');var d=db.decisions.find(function(d){return d.team_id===team&&d.period===+kind[1];});if(!d||!d.complete||!d.renew||d.L<1)throw new Error('not_producing');if(L!==d.L)throw new Error('bad_L');}else throw new Error('bad_kind');
@@ -279,7 +279,7 @@
       var tm=db.teams.find(function(t){return t.id===team&&t.code===code;});if(!tm)throw new Error('wrong_session');
       if(kind==='trial'){if(!Number.isInteger(L)||L<1||L>tm.present)throw new Error('bad_L');}
       else if(['p0','p1','p2'].includes(kind)){if(!db.decisions.some(function(d){return d.team_id===team&&d.period===+kind[1]&&d.complete&&d.renew&&d.L===L&&L>0;}))throw new Error('not_producing');}else throw new Error('bad_kind');
-      if(q!=null&&(!Number.isInteger(q)||q<0||q>2147483647))throw new Error('bad_q');
+      if(q!=null&&(!Number.isInteger(q)||q<0||q>200))throw new Error('bad_q');
       if(q==null)db.runs=db.runs.filter(function(r){return !(r.team_id===team&&r.kind===kind&&r.L===L);});
       else upsert(db.runs,function(r){return r.team_id===team&&r.kind===kind&&r.L===L;},{team_id:team,kind:kind,L:L,q:q,status:'host',shift_id:String(s.shift.id||''),client_seq:now()*1000,flow_epoch:epoch});bump(db,code);save(db);
     });};

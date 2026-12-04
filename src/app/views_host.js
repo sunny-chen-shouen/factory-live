@@ -312,7 +312,7 @@
 
   /* ------------------------------------------------ teams tab */
   function numInput(snap, tm, kind, L, run) {
-    return '<input class="inl" type="number" min="0" max="' + (snap.session.params.classroom_v2 ? 2147483647 : 300) + '" value="' + (run ? run.q : '') + '" data-change="hnum" data-team="' + tm.id + '" data-kind="' + kind + '" data-lv="' + L + '" aria-label="' + kind + ' ' + L + '">' +
+    return '<input class="inl" type="number" min="0" max="' + (snap.session.params.classroom_v2 ? 200 : 300) + '" value="' + (run ? run.q : '') + '" data-change="hnum" data-team="' + tm.id + '" data-kind="' + kind + '" data-lv="' + L + '" aria-label="' + kind + ' ' + L + '">' +
       (run ? (run.status === 'disputed' ? ' <span class="chip bad">!</span>' : run.status === 'reported' ? ' <span class="chip">?</span>' : '') : '');
   }
   FL.acts.hnum = function (el) {

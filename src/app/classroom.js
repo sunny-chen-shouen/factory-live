@@ -81,7 +81,7 @@
   a('change_room','更換房間／工廠','Change room / factory');
   a('change_note','再次按下將清除這支手機的報到身分，伺服器資料會保留。','Press again to clear this phone’s check-in. Server data stays saved.');
   a('lookup','讀取場次','Find session');
-  a('bad_output','請輸入有效的非負整數，0 也需要明確送出。','Enter a non-negative whole number. Submit 0 explicitly when output is zero.');
+  a('bad_output','請輸入 0 到 200 的整數，0 也需要明確送出。','Enter a whole number from 0 to 200. Submit 0 explicitly when output is zero.');
   a('progress','已完成 {0} / {1}','Complete {0} / {1}');
   a('all_done','全部完成','All done');
   a('no_input','本階段不需提交資料','No submission in this stage');
@@ -177,10 +177,10 @@
     var r=s.runs.find(function(r){return r.team_id===tm.id&&r.kind===kind&&r.L===L&&String(r.shift_id)===String(sh.id);}),key=reportKey(s,tm,kind,L);
     if(reportDraft[key]==null){var raw=FL.ls.get(key);reportDraft[key]=raw==null?(r?String(r.q):''):raw;}
     if(r){delete reportDraft[key];FL.ls.del&&FL.ls.del(key);return '<section class="card stack v-output v-output-done"><h2>'+t('v_count')+'</h2><div class="v-submitted" role="status">'+t('v_submitted',r.q)+'</div></section>';}
-    var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="2147483647" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t('v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
+    var draft=reportDraft[key];return '<section class="card stack v-output"><h2>'+t('v_count')+'</h2><label class="field"><span>'+t('v_output')+'</span><input id="v_output" type="number" min="0" max="200" step="1" inputmode="numeric" autocomplete="off" value="'+e(draft)+'" data-report-key="'+e(key)+'"></label>'+(reportError[key]?'<div class="v-save failed" role="alert">'+e(reportError[key])+'</div>':'')+'<button class="btn primary block" data-act="vreport" data-kind="'+kind+'" data-lv="'+L+'"'+(reportBusy[key]?' disabled':'')+'>'+(reportBusy[key]?t('v_saving'):t('v_submit'))+'</button><p class="tiny muted">'+t('v_report_cue')+'</p></section>';
   }
   FL.acts.vreport=function(el){var s=FL.snap(),tm=my(s),sh=FL.shiftOf(s),kind=el.dataset.kind,L=+el.dataset.lv,input=FL.$('#v_output'),text=input?input.value:'',key=reportKey(s,tm,kind,L);reportDraft[key]=text;FL.ls.set(key,text);
-    if(!/^\d+$/.test(text)||!Number.isSafeInteger(+text)||+text>2147483647){reportError[key]=t('v_bad_output');FL.render(true);return;}
+    if(!/^\d+$/.test(text)||!Number.isSafeInteger(+text)||+text>200){reportError[key]=t('v_bad_output');FL.render(true);return;}
     var ctx=context(s);reportBusy[key]=true;reportError[key]=null;FL.render(true);
     return FL.api.reportSelf(FL.me.team_id,FL.me.token,kind,L,+text,sh.id,epoch(s),nextSeq()).then(function(res){if(context(FL.snap())!==ctx)return;if(!res||res.q!==+text)throw new Error('stale_phase');if(FL.fx)FL.fx.buzz(30);return FL.store.refresh();}).catch(function(err){if(FL.snap()&&context(FL.snap())===ctx)reportError[key]=FL.errText(err);}).finally(function(){reportBusy[key]=false;FL.render(true);});
   };
@@ -280,7 +280,7 @@
   };
   FL.views.host.update=function(r){if(!v2(FL.snap())){if(oldHost.update)oldHost.update(r);return;}var box=FL.$('.v-command');if(box){var d=document.createElement('div');d.innerHTML=command(FL.snap());box.replaceWith(d.firstChild);}};
 
-  ['hnum','hq','hq2'].forEach(function(name){var old=FL.acts[name];FL.acts[name]=function(el){if(v2(FL.snap())){var input=name==='hnum'?el:FL.$('#hq_'+el.dataset.team+(name==='hq2'?'_'+el.dataset.kind:''));var value=input&&input.value;if(!/^\d+$/.test(value||'')||+value>2147483647){FL.toast(t('v_bad_output'));FL.render(true);return;}}return old(el);};if(name==='hnum')FL.changes.hnum=FL.acts.hnum;});
+  ['hnum','hq','hq2'].forEach(function(name){var old=FL.acts[name];FL.acts[name]=function(el){if(v2(FL.snap())){var input=name==='hnum'?el:FL.$('#hq_'+el.dataset.team+(name==='hq2'?'_'+el.dataset.kind:''));var value=input&&input.value;if(!/^\d+$/.test(value||'')||+value>200){FL.toast(t('v_bad_output'));FL.render(true);return;}}return old(el);};if(name==='hnum')FL.changes.hnum=FL.acts.hnum;});
   var oldBotsClear=FL.acts.hbotsclear;FL.acts.hbotsclear=function(el){if(v2(FL.snap())&&!FL.hostParts.twice(el,t('sure')))return;return oldBotsClear(el);};
   FL.dict.roster_screen_tip={zh:'找到你們的桌號，在手機選擇同一間工廠。',en:'Find your table, then choose the matching factory on your phone.'};
   FL.dict.roster_note={zh:'學生依桌號選取工廠名稱，再填實到人數。已報到的名稱會保留。',en:'Students choose their table and factory, then enter attendance. Checked-in names stay fixed.'};
