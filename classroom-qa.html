@@ -2535,7 +2535,7 @@ window.FL.dict = (function () {
     var x = function (L) { return m.l + (W - m.l - m.r) * (L / 4); }, y = function (q) { return H - m.b - (H - m.t - m.b) * (q / maxQ); };
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + t('chart_alt') + '">';
     s += '<text x="' + m.l + '" y="22" font-size="18" fill="#5b564e">' + t('chart_y', C.shiftSeconds(snap.session.params, 'trial')) + '</text>';
-    var gstep = maxQ <= 10 ? 2 : maxQ <= 24 ? 4 : Math.ceil(maxQ / 6 / 5) * 5; for (var g = 0; g <= maxQ; g += gstep) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e3dccd" stroke-width="2"/><text x="' + (m.l - 10) + '" y="' + (y(g) + 6) + '" text-anchor="end" font-size="18" fill="#5b564e">' + g + '</text>';
+    var gstep = maxQ <= 10 ? 2 : maxQ <= 200 ? 4 : Math.ceil(maxQ / 50); for (var g = 0; g <= maxQ; g += gstep) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e3dccd" stroke-width="2"/><text x="' + (m.l - 10) + '" y="' + (y(g) + 6) + '" text-anchor="end" font-size="18" fill="#5b564e">' + g + '</text>';
     for (var L = 0; L <= 4; L++) s += '<text x="' + x(L) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="20" fill="#1c1b1a" font-weight="700">' + L + '</text>';
     s += '<text x="' + (W / 2) + '" y="' + (H - 0) + '" text-anchor="middle" font-size="16" fill="#5b564e">' + t('c_workers') + '</text>';
     series.forEach(function (pts) {
